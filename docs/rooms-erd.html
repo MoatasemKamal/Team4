@@ -49,7 +49,7 @@ li{margin:3px 0}
   <h1>ERD نظام إدارة القاعات والمعامل</h1>
   <p class="muted">مبني على إجابات مسؤول القاعات (أ. عبد الشكور) في مقابلة 6 ديسمبر 2026. المبدأ: أي قائمة يمكن أن تختلف من كلية لأخرى أو تتغير مع الوقت تكون بيانات أساسية (Master Data) لها شاشة، ولا تُكتب ثابتة في البرنامج.</p>
   <nav>
-    <a href="#learned">ما تعلمناه من المقابلة</a><a href="#places">١. الأماكن والأعطال</a><a href="#groups">٢. البرامج والمجموعات والمواعيد</a><a href="#booking">٣. الحجوزات والطلبات</a><a href="#exams">٤. الامتحانات</a><a href="#users">٥. المستخدمون والإعدادات</a><a href="#master">شاشات البيانات الأساسية</a><a href="#reports">التقارير</a><a href="#open">أسئلة مفتوحة</a>
+    <a href="#learned">ما تعلمناه من المقابلة</a><a href="#places">١. الأماكن والأعطال</a><a href="#groups">٢. البرامج والمجموعات والمواعيد</a><a href="#booking">٣. الحجوزات والطلبات</a><a href="#exams">٤. الربط مع الأنظمة الأخرى</a><a href="#users">٥. المستخدمون والإعدادات</a><a href="#master">شاشات البيانات الأساسية</a><a href="#reports">التقارير</a><a href="#open">أسئلة مفتوحة</a>
   </nav>
 </header>
 
@@ -82,7 +82,7 @@ li{margin:3px 0}
 <tr><td>الدكتور يرسل الطلب إلى أحمد، يقبله، ثم ترى د. غادة كل الطلبات المقبولة.</td><td>خطوات الاعتماد إعداد وليست برمجة: <code>APPROVAL_STEP</code> لكل نوع طلب (الخطوة، الدور، اعتماد أو اطلاع)، وكل إجراء يُسجل في <code>REQUEST_ACTION</code>.</td></tr>
 <tr><td>تعديل الموعد يتم بالتنسيق مع منسق المجموعة على واتساب.</td><td>بيانات المنسق ورابط جروب واتساب على <code>STUDENT_GROUP</code>، وقنوات الإبلاغ قائمة <code>NOTIFICATION_CHANNEL</code>.</td></tr>
 <tr><td>أريد أن أتعامل مع مبنى نور فقط وأرى جدوله.</td><td>صلاحية المستخدم لها نطاق: <code>USER_ROLE.building_id</code> (مبنى واحد أو الكل).</td></tr>
-<tr><td>إعادة توزيع جدول الامتحانات ونقل الطلاب للقاعة الأكبر المناسبة.</td><td><code>EXAM_SESSION</code> و<code>EXAM_ROOM_ALLOCATION</code> (عدد الطلاب في كل قاعة)، بسعة الامتحان من <code>ROOM_CAPACITY</code>.</td></tr>
+<tr><td>إعادة توزيع جدول الامتحانات ونقل الطلاب للقاعة الأكبر المناسبة.</td><td>جدول الامتحانات مسؤولية الفريق 4 (الامتحانات والنتائج). نظامنا يعطيهم سعة الامتحان لكل قاعة من <code>ROOM_CAPACITY</code> والأماكن المتاحة، ويستقبل حجوزات الامتحانات منهم كحجز نوعه «امتحان» مصدره نظام الامتحانات (<code>BOOKING.source_system_id</code>).</td></tr>
 </tbody>
 </table>
 </div>
@@ -345,6 +345,7 @@ erDiagram
   DELIVERY_MODE ||--o{ COURSE_OFFERING : "mode"
   COURSE_OFFERING |o--o{ BOOKING : "scheduled by"
   BOOKING_TYPE ||--o{ BOOKING : "kind"
+  SOURCE_SYSTEM ||--o{ BOOKING : "source"
   ROOM ||--o{ BOOKING : "reserved"
   USAGE_TYPE ||--o{ BOOKING : "used for"
   BOOKING ||--|{ SESSION : "occurrences"
@@ -394,8 +395,14 @@ erDiagram
     string name "Regular, Make-up, Extra, Exam, Defense"
     bool is_recurring
   }
+  SOURCE_SYSTEM {
+      int id PK
+    string name "Manual, Course Management, Exams"
+  }
   BOOKING {
       int id PK
+    int source_system_id FK
+    string external_ref
     int booking_type_id FK
     int offering_id FK
     int room_id FK
@@ -480,41 +487,51 @@ erDiagram
 </pre></div>
 <div class="zoom" data-for="d3"></div>
 
-<h2 id="exams">٤. توزيع الامتحانات على القاعات</h2>
+<h2 id="exams">٤. الربط مع الأنظمة الأخرى</h2>
+<div class="card">
+<p>جدول الامتحانات وتوزيع الطلاب على قاعات الامتحان مسؤولية <b>الفريق 4 (الامتحانات والنتائج)</b>، فلا توجد جداول امتحانات في نظامنا. العلاقة بين النظامين:</p>
+<ul>
+<li><b>نعطيهم:</b> القاعات وسعة كل قاعة في الامتحان (<code>ROOM_CAPACITY</code> بنوع استخدام «امتحان») والأماكن المتاحة في كل تاريخ وفترة، وحالة القاعة وأعطالها.</li>
+<li><b>نستقبل منهم:</b> حجز لكل قاعة امتحان، نوعه «امتحان» من <code>BOOKING_TYPE</code>، ومصدره نظام الامتحانات من <code>SOURCE_SYSTEM</code>، ورقمه عندهم في <code>external_ref</code>. إذا أعادوا التوزيع يُحدَّث الحجز نفسه بهذا الرقم.</li>
+<li>بالطريقة نفسها تأتي المحاضرات من نظام إدارة المواد (الفريق 3)، والحجوزات التي ينشئها المسؤول بنفسه مصدرها «يدوي».</li>
+</ul>
+</div>
 <div class="diagram" id="d4"><pre class="mermaid">
 erDiagram
-  COURSE_OFFERING ||--o{ EXAM_SESSION : "examined in"
-  TIME_SLOT ||--o{ EXAM_SESSION : "at"
-  EXAM_SESSION ||--|{ EXAM_ROOM_ALLOCATION : "split across rooms"
-  ROOM ||--o{ EXAM_ROOM_ALLOCATION : "hosts"
-  ROOM ||--o{ ROOM_CAPACITY : "exam seats"
+  SOURCE_SYSTEM ||--o{ BOOKING : "created by"
+  BOOKING_TYPE ||--o{ BOOKING : "kind"
+  ROOM ||--o{ BOOKING : "reserved"
+  ROOM ||--o{ ROOM_CAPACITY : "exam seats shared with Team 4"
 
-  EXAM_SESSION {
-      int id PK
-    int offering_id FK
-    date exam_date
-    int time_slot_id FK
-    int expected_students
+  SOURCE_SYSTEM {
+    int id PK
+    string name "Manual, Course Management, Exams"
+    bool is_external
   }
-  EXAM_ROOM_ALLOCATION {
-      int id PK
-    int exam_session_id FK
+  BOOKING {
+    int id PK
+    int source_system_id FK
+    string external_ref "id in the source system"
+    int booking_type_id FK "Exam"
     int room_id FK
-    int students_assigned
-    string seat_range
+    date start_date
+    date end_date
+  }
+  BOOKING_TYPE {
+    int id PK
+    string name "Regular, Make-up, Extra, Exam, Defense"
   }
   ROOM_CAPACITY {
-      int room_id FK
+    int room_id FK
     int usage_type_id FK "Exam"
     int max_seats
   }
   ROOM {
-      int id PK
+    int id PK
     string map_name
   }
 </pre></div>
 <div class="zoom" data-for="d4"></div>
-<p class="muted">إذا كان جدول الامتحانات مسؤولية الفريق 4 (الامتحانات والنتائج)، فهذا الجزء يصبح عندهم ونستقبل منه الحجوزات فقط كنوع حجز «امتحان».</p>
 
 <h2 id="users">٥. المستخدمون والأدوار والإعدادات</h2>
 <div class="diagram" id="d5"><pre class="mermaid">
@@ -579,7 +596,7 @@ erDiagram
 <tr><td>المستخدمون والصلاحيات</td><td><code>APP_USER</code>، <code>ROLE</code>، <code>USER_ROLE</code>، <code>PERMISSION</code></td><td>المستخدم، أدواره، نطاقه (مبنى أو كلية)</td><td>عبد الشكور، محمود (الأعطال)، أحمد، د. غادة</td><td>مسؤول النظام</td></tr>
 </tbody></table></div>
 
-<h3>شاشة القوائم العامة (17 قائمة)</h3>
+<h3>شاشة القوائم العامة (18 قائمة)</h3>
 <div class="card scroll"><table>
 <thead><tr><th>القائمة</th><th>الجدول</th><th>قيم مبدئية</th><th>حقل إضافي يتحكم في السلوك</th></tr></thead>
 <tbody>
@@ -598,6 +615,7 @@ erDiagram
 <tr><td>أنواع الطلبات</td><td><code>REQUEST_TYPE</code></td><td>تعديل موعد، تغيير قاعة، حجز إضافي، إلغاء، تحويل أونلاين</td><td>—</td></tr>
 <tr><td>أسباب الطلبات</td><td><code>REQUEST_REASON</code></td><td>ظرف طارئ، عطل في القاعة، تعارض</td><td>—</td></tr>
 <tr><td>حالات الطلب</td><td><code>REQUEST_STATUS</code></td><td>جديد، معتمد، مرفوض، منفذ</td><td><code>is_final</code></td></tr>
+<tr><td>مصادر الحجز</td><td><code>SOURCE_SYSTEM</code></td><td>يدوي، إدارة المواد، الامتحانات</td><td><code>is_external</code></td></tr>
 <tr><td>قنوات الإبلاغ</td><td><code>NOTIFICATION_CHANNEL</code></td><td>النظام، واتساب، بريد</td><td>—</td></tr>
 <tr><td>الإعدادات العامة</td><td><code>SYSTEM_SETTING</code></td><td>نسبة احتياطي السعة، الحد الأقصى الافتراضي للمجموعة</td><td>قيمة لكل مفتاح</td></tr>
 </tbody></table></div>
@@ -620,7 +638,7 @@ erDiagram
 <div class="card"><ul>
 <li>هل أرقام حجم المجموعة (20 – 25 والحد 28) واحدة لكل البرامج، أم تختلف من برنامج لآخر؟ التصميم يسمح بالاختلاف.</li>
 <li>هل يُسجَّل الطالب نفسه في النظام، أم يكفي عدد المجموعة؟ التصميم الحالي يحفظ العدد فقط، ونقل الطالب بمرجع لرقمه في نظام شؤون الطلاب.</li>
-<li>من يملك جدول الامتحانات: نظام القاعات أم نظام الامتحانات (الفريق 4)؟</li>
+<li>كيف تصلنا حجوزات الامتحانات من الفريق 4: آليًا بين النظامين، أم يدخلها المسؤول؟ وكم يومًا قبل الامتحان؟</li>
 <li>هل اعتماد «أحمد» مطلوب لكل أنواع الطلبات، أم لبعضها فقط؟ (يُضبط من شاشة خطوات الاعتماد.)</li>
 <li>هل المحاضرة أونلاين تحتفظ بالقاعة محجوزة احتياطيًا، أم تُحرر القاعة؟</li>
 </ul></div>
