@@ -48,7 +48,7 @@ li{margin:3px 0}
   <div class="org">جامعة الإسكندرية · كلية إدارة الأعمال · E-MISEM</div>
   <h1>ERD نظام إدارة المواد الدراسية</h1>
   <p class="muted">التركيز هنا على <b>فتح المقررات في الترم</b> والجزء الذي يحتاجه من اللائحة فقط: البرامج، ومقررات كل برنامج، والفصول، والحد الأدنى لفتح مقرر، وتحويل الساعات المعتمدة لمواعيد. باقي اللائحة (القبول، التسجيل، التقديرات، الرسائل) تخص أنظمة الفرق الأخرى. والتصميم متوافق مع ما يعمله النموذج الأولي الآن.</p>
-  <nav><a href="#from-bylaw">ما نأخذه من اللائحة</a><a href="#d1-h">١. اللائحة (جزء فتح المقررات)</a><a href="#d2-h">٢. فتح المقررات في الترم</a><a href="#master">شاشات البيانات الأساسية</a><a href="#open">أسئلة مفتوحة</a></nav>
+  <nav><a href="#from-bylaw">ما نأخذه من اللائحة</a><a href="#d1-h">١. اللائحة (جزء فتح المقررات)</a><a href="#d2-h">٢. فتح المقررات في الترم</a><a href="#master">شاشات البيانات الأساسية</a><a href="#open">قرارات تم الاتفاق عليها</a></nav>
 </header>
 
 <div class="card">
@@ -68,14 +68,14 @@ li{margin:3px 0}
 <tr><td>قائمة مقررات كل برنامج: أساسي، اختياري، تكميلي، ولكل تخصص (الملاحق 1 – 6)</td><td>يقترح النظام المقررات المطلوبة لكل مجموعة في الترم، ويُظهر ما لم يُفتح بعد. هذه هي شاشة «الخطط الدراسية» في النموذج الحالي</td><td><code>REQUIREMENT_GROUP</code>، <code>REQUIREMENT_GROUP_COURSE</code></td></tr>
 <tr><td>كتالوج المقررات بالكود والساعات المعتمدة</td><td>المقرر يُعرَّف مرة واحدة ويدخل في أكثر من برنامج</td><td><code>COURSE</code></td></tr>
 <tr><td>المتطلب السابق (مادة 6)</td><td>لا يُقترح المقرر لمجموعة لم تدرس متطلبه</td><td><code>COURSE_PREREQUISITE</code></td></tr>
-<tr><td>الحد الأدنى لعدد الطلاب لفتح مقرر يحدده مجلس الكلية، ومجلس إدارة البرنامج في الماجستير المهني (مادة 6، الباب 5)</td><td>تنبيه عند فتح مقرر عدد طلابه أقل من الحد</td><td><code>BYLAW_RULE</code></td></tr>
+<tr><td>الحد الأدنى لعدد الطلاب لفتح مقرر (مادة 6، الباب 5). الرقم لا تذكره اللائحة، ويختلف بين البكالوريوس والدراسات العليا والماجستير المهني</td><td>يُدخل من شاشة «قواعد فتح المقررات» لكل نوع درجة، ويمكن تخصيصه لبرنامج. إذا كان عدد الطلاب أقل منه يصبح المقرر «في انتظار الاعتماد» ويمر على رئيس القسم ثم عميد الكلية</td><td><code>BYLAW_RULE</code>، <code>APPROVAL_STEP</code>، <code>OFFERING_APPROVAL</code></td></tr>
 <tr><td>الفصول: الخريف يبدأ السبت الثالث من سبتمبر، والربيع السبت الثاني من فبراير، 15 أسبوعًا لكل منهما، والصيف السبت الأول من يوليو 8 أسابيع (مادة 2)</td><td>يقترح تاريخ بداية الترم وعدد أسابيعه عند إنشائه</td><td><code>TERM_TYPE</code></td></tr>
-<tr><td>الساعة المعتمدة = ساعة نظري، أو ساعتان عملي أو معمل، أو 4 ساعات ميداني أسبوعيًا (مادة 4)</td><td>يحسب عدد المواعيد الأسبوعية ونوعها لكل مقرر، وهو ما يُرسل لنظام القاعات</td><td><code>CONTACT_HOUR_RULE</code></td></tr>
+<tr><td>الساعة المعتمدة = ساعة نظري، أو ساعتان عملي أو معمل، أو 4 ساعات ميداني أسبوعيًا (مادة 4)</td><td>يقترح عدد المواعيد الأسبوعية لكل مقرر، وهو ما يُرسل لنظام القاعات. اللائحة الحالية فيها الساعات المعتمدة فقط، فيُعامل المقرر كنظري ويُعدَّل نمطه يدويًا. وإذا طُلب لاحقًا تحديد ساعات النظري والعملي فالحقلان موجودان ويُملآن دون تغيير التصميم</td><td><code>CONTACT_HOUR_RULE</code></td></tr>
 <tr><td>طريقة الدراسة (انتظام أو تعليم عن بعد) ونظام الساعات (ساعة معتمدة أو ECTS)</td><td>برامج التعليم عن بعد لا تُرسل لنظام القاعات</td><td><code>DELIVERY_MODE</code>، <code>CREDIT_SYSTEM</code></td></tr>
 </tbody></table></div>
 
 <h2 id="d1-h">١. اللائحة: الجزء الخاص بفتح المقررات</h2>
-<p>اللائحة لها نسخ: عند صدور لائحة جديدة تُضاف كنسخة، والمجموعات القديمة تبقى على لائحتها. وكل قاعدة مربوطة برقم مادتها.</p>
+<p>اللائحة تغطي كل المراحل: البكالوريوس والدبلومات والماجستير والدكتوراه في الجداول نفسها، ونوع الدرجة يميز بينها. واللائحة لها نسخ: عند صدور لائحة جديدة تُضاف كنسخة، والمجموعات القديمة تبقى على لائحتها. وكل قاعدة مربوطة برقم مادتها.</p>
 <div class="diagram" id="d1"><pre class="mermaid">
 erDiagram
   BYLAW ||--o{ BYLAW_ARTICLE : "articles"
@@ -190,8 +190,8 @@ erDiagram
     string name_ar
     string name_en
     int credits
-    int theory_hours
-    int practical_hours
+    int theory_hours "optional"
+    int practical_hours "optional"
     bool is_active
   }
   COURSE_PREREQUISITE {
@@ -263,6 +263,9 @@ erDiagram
   OFFERING_GROUP ||--o{ GROUP_STAFF : "taught by"
   STAFF ||--o{ GROUP_STAFF : "teaches"
   ACADEMIC_RANK ||--o{ STAFF : "rank"
+  COURSE_OFFERING ||--o{ OFFERING_APPROVAL : "below-minimum approvals"
+  APPROVAL_STEP ||--o{ OFFERING_APPROVAL : "step"
+  ROLE ||--o{ APPROVAL_STEP : "approver"
   COURSE_OFFERING ||--o{ ROOM_REQUEST : "sent to rooms"
   ROOM_REQUEST ||--|{ ROOM_REQUEST_ITEM : "items"
   OFFERING_GROUP ||--o{ ROOM_REQUEST_ITEM : "group"
@@ -287,10 +290,30 @@ erDiagram
     int id PK
     int term_id FK
     int course_id FK
-    string status "Planned, Offered, Cancelled"
+    string status "Planned, Pending approval, Offered, Cancelled"
     int students_count
-    bool below_min_ok "approved under minimum"
-    int approved_by FK
+    int min_students_applied "from BYLAW_RULE at the time"
+    bool below_minimum
+  }
+  APPROVAL_STEP {
+    int id PK
+    string action "Open below minimum"
+    int step_no "1, 2"
+    int role_id FK
+    int degree_type_id FK
+  }
+  ROLE {
+    int id PK
+    string name "Department head, Dean"
+  }
+  OFFERING_APPROVAL {
+    int id PK
+    int offering_id FK
+    int approval_step_id FK
+    int user_id FK
+    string decision "Approved, Rejected"
+    string note
+    datetime acted_at
   }
   OFFERING_AUDIENCE {
     int offering_id FK
@@ -371,7 +394,8 @@ erDiagram
 <tr><td>الخطط الدراسية</td><td><code>REQUIREMENT_GROUP</code>، <code>REQUIREMENT_GROUP_COURSE</code></td><td>لكل برنامج وفرقة وتخصص: المقررات الأساسية والاختيارية</td><td>موجودة: «الخطط الدراسية»</td></tr>
 <tr><td>المقررات</td><td><code>COURSE</code>، <code>COURSE_PREREQUISITE</code>، <code>COURSE_SESSION_PATTERN</code>، <code>COURSE_ROOM_NEED</code></td><td>بطاقة المقرر: الساعات، المتطلب السابق، المواعيد الأسبوعية لكل نوع، تجهيزات المكان</td><td>موجودة: «المقررات»</td></tr>
 <tr><td>الفصول الدراسية</td><td><code>TERM_TYPE</code>، <code>TERM</code></td><td>أنواع الفصول من اللائحة، والترمات الفعلية بتواريخها</td><td>موجودة في الإعدادات</td></tr>
-<tr><td>قواعد فتح المقررات</td><td><code>BYLAW_RULE</code></td><td>الحد الأدنى لعدد الطلاب لكل نوع درجة أو برنامج، ومن يقرره، ومادته</td><td>جديدة</td></tr>
+<tr><td>قواعد فتح المقررات</td><td><code>BYLAW_RULE</code></td><td>الحد الأدنى لعدد الطلاب لكل نوع درجة (بكالوريوس، دراسات عليا، ماجستير مهني...) ويمكن تخصيصه لبرنامج، ومادته</td><td>جديدة</td></tr>
+<tr><td>خطوات الاعتماد</td><td><code>APPROVAL_STEP</code>، <code>ROLE</code></td><td>من يعتمد فتح مقرر تحت الحد الأدنى وبأي ترتيب: رئيس القسم ثم عميد الكلية، ويمكن أن تختلف حسب نوع الدرجة</td><td>جديدة</td></tr>
 <tr><td>ساعات الحضور</td><td><code>CONTACT_HOUR_RULE</code></td><td>كم ساعة حضور أسبوعية تعادل الساعة المعتمدة لكل نوع</td><td>جديدة</td></tr>
 <tr><td>الدرجات الوظيفية</td><td><code>ACADEMIC_RANK</code></td><td>الدرجة والحد الأقصى للعبء</td><td>موجودة في الإعدادات</td></tr>
 </tbody></table></div>
@@ -387,15 +411,18 @@ erDiagram
 <tr><td>أنواع التدريس</td><td><code>USAGE_TYPE</code></td><td>محاضرة، سكشن، معمل، ميداني (القائمة نفسها في نظام القاعات)</td></tr>
 <tr><td>أنواع القواعد</td><td><code>RULE_TYPE</code></td><td>الحد الأدنى لفتح مقرر</td></tr>
 <tr><td>جهات القرار</td><td><code>DECISION_BODY</code></td><td>مجلس الكلية، مجلس القسم، مجلس إدارة البرنامج</td></tr>
+<tr><td>الأدوار</td><td><code>ROLE</code></td><td>رئيس القسم، عميد الكلية، مسؤول الجداول</td></tr>
 </tbody></table></div>
 
-<h2 id="open">أسئلة مفتوحة</h2>
-<div class="card"><ul>
-<li>ما الحد الأدنى لعدد الطلاب لفتح مقرر؟ وهل يختلف بين البكالوريوس والدراسات العليا والماجستير المهني؟ اللائحة لا تذكر رقمًا.</li>
-<li>من يوافق على فتح مقرر عدد طلابه أقل من الحد؟</li>
-<li>هل توجد لائحة للبكالوريوس بالشكل نفسه؟ اللائحة المرسلة للدراسات العليا فقط.</li>
-<li>هل مقررات اللائحة تحدد عدد ساعات النظري والعملي، أم الساعات المعتمدة فقط؟ القوائم الحالية فيها الساعات المعتمدة فقط.</li>
-</ul></div>
+<h2 id="open">قرارات تم الاتفاق عليها</h2>
+<div class="card scroll"><table>
+<thead><tr><th>السؤال</th><th>القرار</th><th>أثره على التصميم</th></tr></thead>
+<tbody>
+<tr><td>الحد الأدنى لعدد الطلاب لفتح مقرر</td><td>يُعرَّف من الشاشات، ويختلف بين البكالوريوس والدراسات العليا والماجستير المهني</td><td>صف في <code>BYLAW_RULE</code> لكل نوع درجة، ويمكن تخصيصه لبرنامج</td></tr>
+<tr><td>من يوافق على فتح مقرر عدد طلابه أقل من الحد؟</td><td>رئيس القسم وعميد الكلية</td><td>خطوتان في <code>APPROVAL_STEP</code>، وكل موافقة تُسجل في <code>OFFERING_APPROVAL</code></td></tr>
+<tr><td>هل توجد لائحة للبكالوريوس بالشكل نفسه؟</td><td>اللائحة لكل شيء</td><td>الجداول نفسها لكل المراحل، و<code>DEGREE_TYPE</code> يميز بينها</td></tr>
+<tr><td>هل تحدد اللائحة ساعات النظري والعملي؟</td><td>نعمل بالموجود (الساعات المعتمدة فقط)، مع احتمال أن يُطلب لاحقًا</td><td><code>theory_hours</code> و<code>practical_hours</code> اختياريان في <code>COURSE</code></td></tr>
+</tbody></table></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
