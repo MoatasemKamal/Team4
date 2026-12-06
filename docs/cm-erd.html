@@ -48,7 +48,7 @@ li{margin:3px 0}
   <div class="org">جامعة الإسكندرية · كلية إدارة الأعمال · E-MISEM</div>
   <h1>ERD نظام إدارة المواد الدراسية</h1>
   <p class="muted">التركيز هنا على <b>فتح المقررات في الترم</b> والجزء الذي يحتاجه من اللائحة فقط: البرامج، ومقررات كل برنامج، والفصول، والحد الأدنى لفتح مقرر، وتحويل الساعات المعتمدة لمواعيد. باقي اللائحة (القبول، التسجيل، التقديرات، الرسائل) تخص أنظمة الفرق الأخرى. والتصميم متوافق مع ما يعمله النموذج الأولي الآن.</p>
-  <nav><a href="#from-bylaw">ما نأخذه من اللائحة</a><a href="#d1-h">١. اللائحة (جزء فتح المقررات)</a><a href="#d2-h">٢. فتح المقررات في الترم</a><a href="#master">شاشات البيانات الأساسية</a><a href="#open">قرارات تم الاتفاق عليها</a></nav>
+  <nav><a href="#from-bylaw">ما نأخذه من اللائحة</a><a href="#d1-h">١. اللائحة (جزء فتح المقررات)</a><a href="#d2-h">٢. فتح المقررات في الترم</a><a href="#d3-h">٣. البرامج والمجموعات والمواعيد</a><a href="#master">شاشات البيانات الأساسية</a><a href="#open">قرارات تم الاتفاق عليها</a></nav>
 </header>
 
 <div class="card">
@@ -384,19 +384,137 @@ erDiagram
 <div class="zoom" data-for="d2"></div>
 <p class="muted"><code>COURSE_SESSION_PATTERN</code> يُقترح تلقائيًا من <code>COURSE.theory_hours</code> و<code>practical_hours</code> مع <code>CONTACT_HOUR_RULE</code>، ويمكن تعديله لكل مقرر. و<code>COURSE_ROOM_NEED</code> يستخدم قائمة التجهيزات نفسها التي في نظام القاعات حتى يفهمها النظامان.</p>
 
+<h2 id="d3-h">٣. البرامج والمجموعات والمواعيد</h2>
+<p>انتقل هذا الجزء من ERD القاعات لأنه بيانات أكاديمية. وهو مبني على مقابلة أ. عبد الشكور:</p>
+<div class="card scroll"><table>
+<thead><tr><th style="width:38%">ما قيل في المقابلة</th><th>أثره على التصميم</th></tr></thead>
+<tbody>
+<tr><td>الدراسة بـ«الراوند»: مادتان في كل راوند.</td><td><code>TERM_TYPE</code> فيه نوع «راوند»، والراوند ترم داخل ترم أكبر (<code>TERM.parent_term_id</code>)، وعدد المواد في الراوند على <code>PROGRAM.courses_per_round</code>.</td></tr>
+<tr><td>الطلاب يختارون ميعادهم: جمعة وسبت صباحًا أو مساءً، أو أحد وثلاثاء، أو اثنين وأربعاء مساءً.</td><td><code>TIME_PATTERN</code> وأيامه وفتراته في <code>TIME_PATTERN_SLOT</code>، والفترات والأيام نفسها من نظام القاعات. المجموعة تُربط بنمط واحد.</td></tr>
+<tr><td>المجموعة 20 – 25 طالبًا، والنقل الاستثنائي لمجموعة لا يزيد عددها عن 28، والأرقام تختلف من برنامج لآخر.</td><td>حدود الحجم على <code>PROGRAM</code> من شاشة البرامج.</td></tr>
+<tr><td>العدد يقل بعد الامتحانات ونعمل إحصائية.</td><td>سجل أعداد بالتاريخ <code>COHORT_HEADCOUNT</code>، وآخر عدد هو الذي يقرؤه نظام القاعات.</td></tr>
+<tr><td>طالب يريد مادة تخلّف عنها يُنقل لمجموعة أخرى.</td><td><code>COHORT_TRANSFER</code> بسبب من قائمة <code>TRANSFER_REASON</code>، والطالب من نظام Team 1.</td></tr>
+<tr><td>مسار عادي أو تكميلي، وبرامج باللغتين، ومنسق لكل مجموعة على واتساب.</td><td><code>TRACK</code> و<code>LANGUAGE</code> وبيانات المنسق ورابط الجروب على <code>COHORT</code>.</td></tr>
+</tbody></table></div>
+<div class="diagram" id="d3"><pre class="mermaid">
+erDiagram
+  PROGRAM ||--o{ PROGRAM_LANGUAGE : "taught in"
+  LANGUAGE ||--o{ PROGRAM_LANGUAGE : "language"
+  TERM_TYPE ||--o{ TERM : "kind"
+  TERM |o--o{ TERM : "round inside term"
+  PROGRAM ||--o{ COHORT : "student groups"
+  TERM |o--o{ COHORT : "intake"
+  LANGUAGE |o--o{ COHORT : "language"
+  TRACK |o--o{ COHORT : "track"
+  TIME_PATTERN |o--o{ COHORT : "chosen schedule"
+  TIME_PATTERN ||--|{ TIME_PATTERN_SLOT : "days and slots"
+  WEEKDAY ||--o{ TIME_PATTERN_SLOT : "from Rooms"
+  TIME_SLOT ||--o{ TIME_PATTERN_SLOT : "from Rooms"
+  COHORT ||--o{ COHORT_HEADCOUNT : "counted"
+  COHORT ||--o{ COHORT_TRANSFER : "from or to"
+  STUDENT ||--o{ COHORT_TRANSFER : "moved"
+  TRANSFER_REASON ||--o{ COHORT_TRANSFER : "why"
+
+  PROGRAM {
+    int id PK
+    int group_size_min "20"
+    int group_size_max "25"
+    int transfer_size_max "28"
+    int courses_per_round "2"
+  }
+  LANGUAGE {
+    int id PK
+    string name "Arabic, English, French"
+  }
+  PROGRAM_LANGUAGE {
+    int program_id FK
+    int language_id FK
+  }
+  TERM_TYPE {
+    int id PK
+    string name "Fall, Spring, Summer, Round"
+  }
+  TERM {
+    int id PK
+    int term_type_id FK
+    int parent_term_id FK
+    date start_date
+    date end_date
+  }
+  TRACK {
+    int id PK
+    string name "Regular, Complementary"
+  }
+  TIME_PATTERN {
+    int id PK
+    string name "Fri+Sat morning, Sun+Tue evening"
+    bool is_active
+  }
+  TIME_PATTERN_SLOT {
+    int time_pattern_id FK
+    int weekday_id FK
+    int time_slot_id FK
+  }
+  WEEKDAY {
+    int id PK "Rooms system"
+  }
+  TIME_SLOT {
+    int id PK "Rooms system"
+  }
+  COHORT {
+    int id PK
+    int program_id FK
+    int intake_term_id FK
+    int language_id FK
+    int track_id FK
+    int time_pattern_id FK
+    string name
+    int max_size
+    string coordinator_name
+    string coordinator_phone
+    string whatsapp_link
+  }
+  COHORT_HEADCOUNT {
+    int id PK
+    int cohort_id FK
+    date counted_on
+    int students
+    string note "after exams"
+  }
+  TRANSFER_REASON {
+    int id PK
+    string name "Missed course, Schedule"
+  }
+  COHORT_TRANSFER {
+    int id PK
+    int student_id FK "Team 1"
+    int from_cohort_id FK
+    int to_cohort_id FK
+    int course_id FK
+    int transfer_reason_id FK
+    date transfer_date
+  }
+  STUDENT {
+    int id PK "Team 1"
+  }
+</pre></div>
+<div class="zoom" data-for="d3"></div>
+
 <h2 id="master">شاشات البيانات الأساسية</h2>
 <h3>شاشات خاصة</h3>
 <div class="card scroll"><table>
 <thead><tr><th>الشاشة</th><th>الجداول</th><th>ما فيها</th><th>في النموذج الحالي</th></tr></thead>
 <tbody>
 <tr><td>اللوائح</td><td><code>BYLAW</code>، <code>BYLAW_ARTICLE</code></td><td>نسخ اللائحة وتاريخ سريانها ومواد اللائحة</td><td>جديدة</td></tr>
-<tr><td>البرامج</td><td><code>PROGRAM</code>، <code>CONCENTRATION</code></td><td>البرنامج ونوع الدرجة وطريقة الدراسة والفرق والتخصصات</td><td>موجودة في «البيانات الأساسية»</td></tr>
+<tr><td>البرامج</td><td><code>PROGRAM</code>، <code>CONCENTRATION</code></td><td>البرنامج ونوع الدرجة وطريقة الدراسة واللغات والفرق والتخصصات، وحجم المجموعة الطبيعي والأقصى للنقل، وعدد المواد في الراوند</td><td>موجودة في «البيانات الأساسية»، وتُضاف حقول الحجم</td></tr>
 <tr><td>الخطط الدراسية</td><td><code>REQUIREMENT_GROUP</code>، <code>REQUIREMENT_GROUP_COURSE</code></td><td>لكل برنامج وفرقة وتخصص: المقررات الأساسية والاختيارية</td><td>موجودة: «الخطط الدراسية»</td></tr>
 <tr><td>المقررات</td><td><code>COURSE</code>، <code>COURSE_PREREQUISITE</code>، <code>COURSE_SESSION_PATTERN</code>، <code>COURSE_ROOM_NEED</code></td><td>بطاقة المقرر: الساعات، المتطلب السابق، المواعيد الأسبوعية لكل نوع، تجهيزات المكان</td><td>موجودة: «المقررات»</td></tr>
-<tr><td>الفصول الدراسية</td><td><code>TERM_TYPE</code>، <code>TERM</code></td><td>أنواع الفصول من اللائحة، والترمات الفعلية بتواريخها</td><td>موجودة في الإعدادات</td></tr>
+<tr><td>الفصول الدراسية</td><td><code>TERM_TYPE</code>، <code>TERM</code></td><td>أنواع الفصول من اللائحة (خريف، ربيع، صيفي، راوند)، والترمات والراوندات الفعلية بتواريخها</td><td>موجودة في الإعدادات</td></tr>
 <tr><td>قواعد فتح المقررات</td><td><code>BYLAW_RULE</code></td><td>الحد الأدنى لعدد الطلاب لكل نوع درجة (بكالوريوس، دراسات عليا، ماجستير مهني...) ويمكن تخصيصه لبرنامج، ومادته</td><td>جديدة</td></tr>
 <tr><td>خطوات الاعتماد</td><td><code>APPROVAL_STEP</code>، <code>ROLE</code></td><td>من يعتمد فتح مقرر تحت الحد الأدنى وبأي ترتيب: رئيس القسم ثم عميد الكلية، ويمكن أن تختلف حسب نوع الدرجة</td><td>جديدة</td></tr>
 <tr><td>ساعات الحضور</td><td><code>CONTACT_HOUR_RULE</code></td><td>كم ساعة حضور أسبوعية تعادل الساعة المعتمدة لكل نوع</td><td>جديدة</td></tr>
+<tr><td>المجموعات</td><td><code>COHORT</code>، <code>COHORT_HEADCOUNT</code>، <code>COHORT_TRANSFER</code></td><td>البرنامج، الدفعة، اللغة، المسار، نمط المواعيد، المنسق وجروب واتساب، سجل الأعداد، ونقل الطلاب</td><td>موجودة كـ«مجموعات الطلاب»، وتُضاف البقية (منقولة من القاعات)</td></tr>
+<tr><td>أنماط المواعيد</td><td><code>TIME_PATTERN</code>، <code>TIME_PATTERN_SLOT</code></td><td>اسم النمط وأيامه وفتراته (الأيام والفترات من نظام القاعات)</td><td>جديدة (منقولة من القاعات)</td></tr>
 <tr><td>الدرجات الوظيفية</td><td><code>ACADEMIC_RANK</code></td><td>الدرجة والحد الأقصى للعبء</td><td>موجودة في الإعدادات</td></tr>
 </tbody></table></div>
 <h3>شاشة القوائم العامة</h3>
@@ -409,6 +527,9 @@ erDiagram
 <tr><td>طرق الدراسة</td><td><code>DELIVERY_MODE</code></td><td>حضوري، أونلاين، تعليم عن بعد</td></tr>
 <tr><td>أنظمة الساعات</td><td><code>CREDIT_SYSTEM</code></td><td>ساعة معتمدة، ECTS</td></tr>
 <tr><td>أنواع التدريس</td><td><code>USAGE_TYPE</code></td><td>محاضرة، سكشن، معمل، ميداني (القائمة نفسها في نظام القاعات)</td></tr>
+<tr><td>اللغات</td><td><code>LANGUAGE</code></td><td>العربية، الإنجليزية، الفرنسية</td></tr>
+<tr><td>المسارات</td><td><code>TRACK</code></td><td>عادي، تكميلي</td></tr>
+<tr><td>أسباب نقل الطالب</td><td><code>TRANSFER_REASON</code></td><td>مادة متخلف عنها، تغيير ميعاد</td></tr>
 <tr><td>أنواع القواعد</td><td><code>RULE_TYPE</code></td><td>الحد الأدنى لفتح مقرر</td></tr>
 <tr><td>جهات القرار</td><td><code>DECISION_BODY</code></td><td>مجلس الكلية، مجلس القسم، مجلس إدارة البرنامج</td></tr>
 <tr><td>الأدوار</td><td><code>ROLE</code></td><td>رئيس القسم، عميد الكلية، مسؤول الجداول</td></tr>

@@ -49,7 +49,7 @@ li{margin:3px 0}
   <h1>ERD نظام إدارة القاعات والمعامل</h1>
   <p class="muted">مبني على مقابلة أ. عبد الشكور في 6 ديسمبر 2026. مسؤول القاعات هو أ. أحمد، وهو من يعتمد كل الطلبات. المبدأ: أي قائمة يمكن أن تختلف من كلية لأخرى أو تتغير مع الوقت تكون بيانات أساسية (Master Data) لها شاشة، ولا تُكتب ثابتة في البرنامج.</p>
   <nav>
-    <a href="#learned">ما تعلمناه من المقابلة</a><a href="#places">١. الأماكن والأعطال</a><a href="#groups">٢. البرامج والمجموعات والمواعيد</a><a href="#booking">٣. الحجوزات والطلبات</a><a href="#exams">٤. الربط مع الأنظمة الأخرى</a><a href="#users">٥. المستخدمون والإعدادات</a><a href="#bylaw">من اللائحة</a><a href="#master">شاشات البيانات الأساسية</a><a href="#reports">التقارير</a><a href="#open">القرارات والأسئلة</a>
+    <a href="#learned">ما تعلمناه من المقابلة</a><a href="#places">١. الأماكن والأعطال</a><a href="#groups">٢. الفترات وأيام الدراسة</a><a href="#booking">٣. الحجوزات والطلبات</a><a href="#exams">٤. الربط مع الأنظمة الأخرى</a><a href="#users">٥. المستخدمون والإعدادات</a><a href="#bylaw">من اللائحة</a><a href="#master">شاشات البيانات الأساسية</a><a href="#reports">التقارير</a><a href="#open">القرارات والأسئلة</a>
   </nav>
 </header>
 
@@ -68,12 +68,12 @@ li{margin:3px 0}
 <table>
 <thead><tr><th style="width:38%">ما قاله المسؤول</th><th>أثره على قاعدة البيانات</th></tr></thead>
 <tbody>
-<tr><td>الدراسة بـ«الراوند»: مادتان في كل راوند، والمجموعة تحضر مرتين في الأسبوع.</td><td>فترة الدراسة عامة <code>STUDY_PERIOD</code> بنوع من قائمة <code>PERIOD_TYPE</code> (ترم، راوند، صيفي)، والراوند فترة داخل فترة أكبر عن طريق <code>parent_id</code>. هكذا يعمل النظام للبكالوريوس بالترم وللدراسات العليا بالراوند.</td></tr>
-<tr><td><b>من اللائحة (مادة 2):</b> الخريف يبدأ السبت الثالث من سبتمبر، والربيع السبت الثاني من فبراير، 15 أسبوعًا لكل منهما شاملة الامتحانات، والصيف السبت الأول من يوليو 8 أسابيع.</td><td>حقول على <code>PERIOD_TYPE</code>: شهر البداية وترتيب الأسبوع ويوم البداية وعدد الأسابيع وأسابيع الامتحانات. منها يقترح النظام تواريخ الترم، ويعرف متى تنتهي المحاضرات وتصبح القاعات متاحة لامتحانات الفريق 4.</td></tr>
-<tr><td>الطلاب يختارون ميعادهم: جمعة وسبت صباحًا أو مساءً، أو أحد وثلاثاء، أو اثنين وأربعاء مساءً.</td><td>قائمة <code>TIME_PATTERN</code> (نمط المواعيد) وكل نمط له أيام وفترات في <code>TIME_PATTERN_SLOT</code>. المجموعة تُربط بنمط واحد. إضافة نمط جديد من الشاشة بدون برمجة.</td></tr>
-<tr><td>المجموعة 20 – 25 طالبًا، والنقل الاستثنائي لمجموعة لا يزيد عددها عن 28. العدد يقل بعد الامتحانات ونعمل إحصائية.</td><td>حدود حجم المجموعة <b>تختلف من برنامج لآخر</b> وتُعرَّف من شاشة البرامج على <code>PROGRAM</code> (الطبيعي والأقصى للنقل)، وسجل أعداد <code>GROUP_HEADCOUNT</code> بالتاريخ بدل رقم واحد يُكتب فوقه، وسجل نقل الطلاب بين المجموعات <code>GROUP_TRANSFER</code>.</td></tr>
-<tr><td>مجموعة 24 أضعها في قاعة 26. إذا قل العدد أنقلها لقاعة أصغر. أعرف كل مقعد في كل قاعة.</td><td>سعة القاعة لكل نوع استخدام <code>ROOM_CAPACITY</code> (محاضرة، امتحان...) لأن السعة تختلف، والنظام يقارنها بآخر عدد في <code>GROUP_HEADCOUNT</code>.</td></tr>
-<tr><td>مسار عادي أو تكميلي. برامج باللغتين. 5 برامج (MBA، نظم معلومات، Finance، ضرائب، جمارك).</td><td>قوائم <code>TRACK</code> و<code>LANGUAGE</code> و<code>PROGRAM</code>، ولغات كل برنامج في <code>PROGRAM_LANGUAGE</code>، ولغة كل مجموعة على المجموعة.</td></tr>
+<tr><td>الدراسة بـ«الراوند»: مادتان في كل راوند، والمجموعة تحضر مرتين في الأسبوع.</td><td>فترة الدراسة عامة <code>TERM</code> بنوع من قائمة <code>TERM_TYPE</code> (ترم، راوند، صيفي)، والراوند فترة داخل فترة أكبر عن طريق <code>parent_id</code>. هكذا يعمل النظام للبكالوريوس بالترم وللدراسات العليا بالراوند. <span class="chip x">في إدارة المواد</span></td></tr>
+<tr><td><b>من اللائحة (مادة 2):</b> الخريف يبدأ السبت الثالث من سبتمبر، والربيع السبت الثاني من فبراير، 15 أسبوعًا لكل منهما شاملة الامتحانات، والصيف السبت الأول من يوليو 8 أسابيع.</td><td>حقول على <code>TERM_TYPE</code> في إدارة المواد: شهر البداية وترتيب الأسبوع ويوم البداية وعدد الأسابيع وأسابيع الامتحانات. منها يقترح النظام تواريخ الترم، ويعرف متى تنتهي المحاضرات وتصبح القاعات متاحة لامتحانات الفريق 4. <span class="chip x">في إدارة المواد</span></td></tr>
+<tr><td>الطلاب يختارون ميعادهم: جمعة وسبت صباحًا أو مساءً، أو أحد وثلاثاء، أو اثنين وأربعاء مساءً.</td><td>قائمة <code>TIME_PATTERN</code> (نمط المواعيد) وكل نمط له أيام وفترات في <code>TIME_PATTERN_SLOT</code>. المجموعة تُربط بنمط واحد. إضافة نمط جديد من الشاشة بدون برمجة. <span class="chip x">في إدارة المواد</span></td></tr>
+<tr><td>المجموعة 20 – 25 طالبًا، والنقل الاستثنائي لمجموعة لا يزيد عددها عن 28. العدد يقل بعد الامتحانات ونعمل إحصائية.</td><td>حدود حجم المجموعة <b>تختلف من برنامج لآخر</b> وتُعرَّف من شاشة البرامج على <code>PROGRAM</code> (الطبيعي والأقصى للنقل)، وسجل أعداد <code>COHORT_HEADCOUNT</code> بالتاريخ بدل رقم واحد يُكتب فوقه، وسجل نقل الطلاب بين المجموعات <code>COHORT_TRANSFER</code>. <span class="chip x">في إدارة المواد</span></td></tr>
+<tr><td>مجموعة 24 أضعها في قاعة 26. إذا قل العدد أنقلها لقاعة أصغر. أعرف كل مقعد في كل قاعة.</td><td>سعة القاعة لكل نوع استخدام <code>ROOM_CAPACITY</code> (محاضرة، امتحان...) لأن السعة تختلف، والنظام يقارنها بآخر عدد في <code>COHORT_HEADCOUNT</code>.</td></tr>
+<tr><td>مسار عادي أو تكميلي. برامج باللغتين. 5 برامج (MBA، نظم معلومات، Finance، ضرائب، جمارك).</td><td>قوائم <code>TRACK</code> و<code>LANGUAGE</code> و<code>PROGRAM</code>، ولغات كل برنامج في <code>PROGRAM_LANGUAGE</code>، ولغة كل مجموعة على المجموعة. <span class="chip x">في إدارة المواد</span></td></tr>
 <tr><td>3 مبانٍ: العميد (6 قاعات)، نور (11)، تجارة إنجليزي (5). أسماء على الخريطة مثل «المدرج الصغير».</td><td><code>BUILDING</code> و<code>ROOM</code> باسم الخريطة، ونوع المكان <code>ROOM_TYPE</code> (قاعة، مدرج، معمل).</td></tr>
 <tr><td>عطل يمنع المحاضرة (جهاز) وعطل لا يمنعها (تكييف) = «عطل مع إمكانية التشغيل». القاعة تظهر متاحة أو غير متاحة.</td><td>درجة العطل <code>ISSUE_SEVERITY</code> فيها <code>blocks_usage</code>، وحالة القاعة <code>ROOM_STATUS</code> فيها <code>allows_booking</code>. ملاحظات العطل تظهر قبل قبول أي طلب على القاعة.</td></tr>
 <tr><td>محمود يتابع الأعطال مع الدعم الفني. أريد تسجيل المشكلة في وقتها ثم حصر كل المشكلات.</td><td>سجل أعطال <code>ROOM_ISSUE</code> بمن سجّل ومن يتابع ومتى حُلّت، وحالة العطل من قائمة <code>ISSUE_STATUS</code>.</td></tr>
@@ -81,7 +81,7 @@ li{margin:3px 0}
 <tr><td>التجهيزات الثابتة في كل قاعة: شاشة وجهاز. ليست كل المحاضرات تحتاج إنترنت.</td><td>قائمة تجهيزات <code>FEATURE</code> (فيها <code>is_standard</code> للثابت)، وتجهيزات كل قاعة <code>ROOM_FEATURE</code>، وطريقة التدريس <code>DELIVERY_MODE</code> تحدد هل تحتاج إنترنت.</td></tr>
 <tr><td>إذا امتلأت الأماكن: البكالوريوس ينتقل لمبنى آخر، أو تتحول المحاضرة أونلاين بعد التنسيق مع الدكتور.</td><td>حالة كل محاضرة <code>SESSION_STATUS</code> فيها «أونلاين»، وطلب «تحويل أونلاين» نوع من <code>REQUEST_TYPE</code>. أ. أحمد (مسؤول القاعات) يقرر عند الاعتماد هل تبقى القاعة محجوزة احتياطيًا (<code>REQUEST.keep_room</code> ثم <code>SESSION.room_held</code>) أم تُحرر.</td></tr>
 <tr><td>الدكتور يرسل الطلب إلى أحمد، يقبله، ثم ترى د. غادة كل الطلبات المقبولة.</td><td>أ. أحمد هو مسؤول القاعات، واعتماده <b>مطلوب لكل أنواع الطلبات</b>. خطوات الاعتماد إعداد وليست برمجة: <code>APPROVAL_STEP</code> لكل نوع طلب (الخطوة، الدور، اعتماد أو اطلاع)، وكل إجراء يُسجل في <code>REQUEST_ACTION</code>.</td></tr>
-<tr><td>تعديل الموعد يتم بالتنسيق مع منسق المجموعة على واتساب.</td><td>بيانات المنسق ورابط جروب واتساب على <code>STUDENT_GROUP</code>، وقنوات الإبلاغ قائمة <code>NOTIFICATION_CHANNEL</code>.</td></tr>
+<tr><td>تعديل الموعد يتم بالتنسيق مع منسق المجموعة على واتساب.</td><td>بيانات المنسق ورابط جروب واتساب على <code>COHORT</code>، وقنوات الإبلاغ قائمة <code>NOTIFICATION_CHANNEL</code>. <span class="chip x">في إدارة المواد</span></td></tr>
 <tr><td>أريد أن أتعامل مع مبنى نور فقط وأرى جدوله.</td><td>صلاحية المستخدم لها نطاق: <code>USER_ROLE.building_id</code> (مبنى واحد أو الكل).</td></tr>
 <tr><td>إعادة توزيع جدول الامتحانات ونقل الطلاب للقاعة الأكبر المناسبة.</td><td>جدول الامتحانات مسؤولية الفريق 4 (الامتحانات والنتائج). نظامنا يعطيهم سعة الامتحان لكل قاعة من <code>ROOM_CAPACITY</code> والأماكن المتاحة، ويستقبل حجوزات الامتحانات منهم كحجز نوعه «امتحان» مصدره نظام الامتحانات (<code>BOOKING.source_system_id</code>).</td></tr>
 </tbody>
@@ -211,132 +211,42 @@ erDiagram
 </pre></div>
 <div class="zoom" data-for="d1"></div>
 
-<h2 id="groups">٢. البرامج والمجموعات والمواعيد</h2>
+<h2 id="groups">٢. الفترات الزمنية وأيام الدراسة</h2>
+<div class="card"><p><b>البرامج، والترمات والراوندات، ومجموعات الطلاب وأعدادها، ونقل الطلاب، وأنماط المواعيد</b> انتقلت إلى <a href="https://moatasemkamal.github.io/Team4/docs/cm-erd.html#d3-h">ERD إدارة المواد الدراسية</a>، لأنها بيانات أكاديمية: من يدرس ماذا ومع من ومتى. نظام القاعات يقرأ منها عدد طلاب المجموعة وتواريخ الترم ولا يكررها. ويبقى هنا ما تُحجز عليه القاعات: الفترات الزمنية وأيام الدراسة، وتقرؤها إدارة المواد لتعريف أنماط المواعيد.</p></div>
 <div class="diagram" id="d2"><pre class="mermaid">
 erDiagram
-  FACULTY ||--o{ PROGRAM : "offers"
-  DEGREE_LEVEL ||--o{ PROGRAM : "level"
-  PROGRAM ||--o{ PROGRAM_LANGUAGE : "taught in"
-  LANGUAGE ||--o{ PROGRAM_LANGUAGE : "language"
-  PERIOD_TYPE ||--o{ STUDY_PERIOD : "kind"
-  STUDY_PERIOD |o--o{ STUDY_PERIOD : "round inside term"
   SHIFT ||--o{ TIME_SLOT : "morning or evening"
-  TIME_PATTERN ||--|{ TIME_PATTERN_SLOT : "days and slots"
-  WEEKDAY ||--o{ TIME_PATTERN_SLOT : "day"
-  TIME_SLOT ||--o{ TIME_PATTERN_SLOT : "slot"
-  PROGRAM ||--o{ STUDENT_GROUP : "groups"
-  STUDY_PERIOD ||--o{ STUDENT_GROUP : "intake"
-  LANGUAGE ||--o{ STUDENT_GROUP : "language"
-  TRACK ||--o{ STUDENT_GROUP : "track"
-  TIME_PATTERN ||--o{ STUDENT_GROUP : "chosen schedule"
-  STUDENT_GROUP ||--o{ GROUP_HEADCOUNT : "counted"
-  STUDENT_GROUP ||--o{ GROUP_TRANSFER : "from or to"
-  TRANSFER_REASON ||--o{ GROUP_TRANSFER : "why"
+  TIME_SLOT ||--o{ BOOKING : "booked at"
+  WEEKDAY ||--o{ BOOKING : "weekly day"
+  TIME_SLOT ||--o{ TIME_PATTERN_SLOT : "read by Course Management"
+  WEEKDAY ||--o{ TIME_PATTERN_SLOT : "read by Course Management"
 
-  PROGRAM {
-      int id PK
-    int faculty_id FK
-    int degree_level_id FK
-    string name "MBA, IS, Finance, Tax, Customs"
-    int group_size_min "20"
-    int group_size_max "25"
-    int transfer_size_max "28"
-    int courses_per_round "2"
-    bool is_active
-  }
-  DEGREE_LEVEL {
-      int id PK
-    string name "Bachelor, Diploma, Masters"
-  }
-  LANGUAGE {
-      int id PK
-    string name "Arabic, English"
-  }
-  PROGRAM_LANGUAGE {
-      int program_id FK
-    int language_id FK
-  }
-  TRACK {
-      int id PK
-    string name "Regular, Complementary"
-  }
-  PERIOD_TYPE {
-      int id PK
-    string name "Fall, Spring, Summer, Round"
-    int start_month "bylaw: 9, 2, 7"
-    int start_week_no "bylaw: 3, 2, 1"
-    int start_weekday "Saturday"
-    int weeks_incl_exams "bylaw: 15, 15, 8"
-    int exam_weeks
-  }
-  STUDY_PERIOD {
-      int id PK
-    int period_type_id FK
-    int parent_id FK
-    string name
-    date start_date
-    date end_date
-  }
   SHIFT {
-      int id PK
+    int id PK
     string name "Morning, Evening"
   }
   TIME_SLOT {
-      int id PK
+    int id PK
     int shift_id FK
     string name
     time start_time
     time end_time
   }
   WEEKDAY {
-      int id PK
+    int id PK
     string name
     int sort_order
-    bool is_working
+    bool is_working "Friday is a study day"
   }
-  TIME_PATTERN {
-      int id PK
-    string name "Fri+Sat morning, Sun+Tue evening"
-    bool is_active
-  }
-  TIME_PATTERN_SLOT {
-      int time_pattern_id FK
+  BOOKING {
+    int id PK
     int weekday_id FK
     int time_slot_id FK
   }
-  STUDENT_GROUP {
-      int id PK
-    int program_id FK
-    int intake_period_id FK
-    int language_id FK
-    int track_id FK
-    int time_pattern_id FK
-    string name
-    int max_size
-    string coordinator_name
-    string coordinator_phone
-    string whatsapp_link
-    bool is_active
-  }
-  GROUP_HEADCOUNT {
-      int id PK
-    int group_id FK
-    date counted_on
-    int students
-    string note "after exams"
-  }
-  TRANSFER_REASON {
-      int id PK
-    string name "Missed course, Schedule"
-  }
-  GROUP_TRANSFER {
-      int id PK
-    string student_ref
-    int from_group_id FK
-    int to_group_id FK
-    int course_id FK
-    int transfer_reason_id FK
-    date transfer_date
+  TIME_PATTERN_SLOT {
+    int time_pattern_id FK "Course Management"
+    int weekday_id FK
+    int time_slot_id FK
   }
 </pre></div>
 <div class="zoom" data-for="d2"></div>
@@ -345,8 +255,8 @@ erDiagram
 <div class="diagram" id="d3"><pre class="mermaid">
 erDiagram
   COURSE ||--o{ COURSE_OFFERING : "offered as"
-  STUDENT_GROUP ||--o{ COURSE_OFFERING : "studies"
-  STUDY_PERIOD ||--o{ COURSE_OFFERING : "in round"
+  COHORT ||--o{ COURSE_OFFERING : "studies"
+  TERM ||--o{ COURSE_OFFERING : "in round"
   INSTRUCTOR ||--o{ COURSE_OFFERING : "teaches"
   DELIVERY_MODE ||--o{ COURSE_OFFERING : "mode"
   COURSE_OFFERING |o--o{ BOOKING : "scheduled by"
@@ -392,8 +302,8 @@ erDiagram
   COURSE_OFFERING {
       int id PK
     int course_id FK
-    int group_id FK
-    int study_period_id FK
+    int cohort_id FK
+    int term_id FK
     int instructor_id FK
     int delivery_mode_id FK
     int sessions_per_week
@@ -492,7 +402,7 @@ erDiagram
       int id PK
     int channel_id FK
     int recipient_user_id FK
-    int group_id FK
+    int cohort_id FK
     int request_id FK
     int session_id FK
     string message
@@ -614,7 +524,7 @@ erDiagram
 <div class="card">
 <p>نظام القاعات يحتاج من اللائحة جزءًا صغيرًا، والباقي يصله جاهزًا من نظام إدارة المواد:</p>
 <ul>
-<li><b>مواعيد الفصول ومدتها</b> (مادة 2): على <code>PERIOD_TYPE</code> كما في الجدول أعلاه.</li>
+<li><b>مواعيد الفصول ومدتها</b> (مادة 2): تُعرَّف في إدارة المواد (<code>TERM_TYPE</code> و<code>TERM</code>)، ونظام القاعات يقرأ منها تواريخ الترم وأسابيع الامتحانات.</li>
 <li><b>عدد المواعيد الأسبوعية ونوعها</b> (مادة 4: الساعة المعتمدة = ساعة نظري، أو ساعتان عملي أو معمل): يحسبها نظام إدارة المواد ويرسلها مع كل طلب توزيع، فلا تُكرر هنا.</li>
 <li><b>طريقة الدراسة:</b> برامج التعليم عن بعد لا تحتاج قاعة، عن طريق <code>DELIVERY_MODE.needs_room</code> الموجود.</li>
 </ul>
@@ -624,7 +534,8 @@ erDiagram
 <h2 id="master">شاشات البيانات الأساسية</h2>
 <p>كل القوائم التالية تُعدّل من شاشات. لتقليل عدد الشاشات: القوائم البسيطة (اسم وترتيب وفعّال) تُدار من <b>شاشة واحدة عامة</b> باختيار القائمة، والقوائم التي لها تفاصيل أو جداول تابعة لها <b>شاشة خاصة</b>.</p>
 
-<h3>شاشات خاصة (11)</h3>
+<h3>شاشات خاصة (7)</h3>
+<p class="muted">شاشات البرامج، والترمات، والمجموعات، وأنماط المواعيد انتقلت إلى إدارة المواد الدراسية.</p>
 <div class="card scroll"><table>
 <thead><tr><th>الشاشة</th><th>الجداول</th><th>ما فيها</th><th>أمثلة من المقابلة</th><th>من يديرها</th></tr></thead>
 <tbody>
@@ -632,16 +543,12 @@ erDiagram
 <tr><td>القاعات والمعامل</td><td><code>ROOM</code>، <code>ROOM_CAPACITY</code>، <code>ROOM_FEATURE</code>، <code>ROOM_ALTERNATIVE</code></td><td>بطاقة القاعة بتبويبات: البيانات، السعة لكل نوع استخدام، التجهيزات، البدائل، سجل الأعطال</td><td>المدرج الصغير، 21 قاعة</td><td>مسؤول القاعات</td></tr>
 <tr><td>التجهيزات</td><td><code>FEATURE_CATEGORY</code>، <code>FEATURE</code></td><td>التصنيف، والثابت في كل قاعة</td><td>شاشة وجهاز (ثابت)، إنترنت، تكييف</td><td>مسؤول القاعات</td></tr>
 <tr><td>أنواع الأعطال</td><td><code>ISSUE_TYPE</code>، <code>ISSUE_SEVERITY</code></td><td>العطل، التجهيز المرتبط، الدرجة الافتراضية (يمنع / يسمح بالتشغيل)</td><td>عطل شاشة يمنع، عطل تكييف يسمح</td><td>مسؤول القاعات</td></tr>
-<tr><td>البرامج</td><td><code>PROGRAM</code>، <code>PROGRAM_LANGUAGE</code></td><td>المرحلة، اللغات، حجم المجموعة الطبيعي والأقصى، عدد المواد في الراوند</td><td>MBA، Finance، ضرائب، جمارك، نظم معلومات</td><td>إدارة البرامج</td></tr>
-<tr><td>فترات الدراسة</td><td><code>STUDY_PERIOD</code></td><td>الترم والراوندات داخله بتواريخها</td><td>بداية التقديم في سبتمبر، راوند 1، راوند 2</td><td>إدارة البرامج</td></tr>
 <tr><td>الفترات الزمنية</td><td><code>SHIFT</code>، <code>TIME_SLOT</code>، <code>WEEKDAY</code></td><td>الفترات بأوقاتها، صباحي ومسائي، أيام العمل</td><td>من 6 إلى 7 مساءً، الجمعة يوم دراسة</td><td>مسؤول القاعات</td></tr>
-<tr><td>أنماط المواعيد</td><td><code>TIME_PATTERN</code>، <code>TIME_PATTERN_SLOT</code></td><td>اسم النمط وأيامه وفتراته</td><td>جمعة وسبت صباحًا، أحد وثلاثاء مساءً، اثنين وأربعاء مساءً</td><td>مسؤول القاعات</td></tr>
-<tr><td>المجموعات</td><td><code>STUDENT_GROUP</code>، <code>GROUP_HEADCOUNT</code></td><td>البرنامج، الدفعة، اللغة، المسار، النمط، المنسق وجروب واتساب، سجل الأعداد</td><td>75 طالبًا في 3 مجموعات</td><td>مسؤول القاعات</td></tr>
 <tr><td>خطوات اعتماد الطلبات</td><td><code>APPROVAL_STEP</code></td><td>لكل نوع طلب: الخطوات بالترتيب، الدور، اعتماد أو اطلاع</td><td>الدكتور ← أ. أحمد (مسؤول القاعات) يعتمد ← د. غادة تطّلع</td><td>مسؤول النظام</td></tr>
 <tr><td>المستخدمون والصلاحيات</td><td><code>APP_USER</code>، <code>ROLE</code>، <code>USER_ROLE</code>، <code>PERMISSION</code></td><td>المستخدم، أدواره، نطاقه (مبنى أو كلية)</td><td>أ. أحمد (مسؤول القاعات)، أ. عبد الشكور، محمود (الأعطال)، د. غادة</td><td>مسؤول النظام</td></tr>
 </tbody></table></div>
 
-<h3>شاشة القوائم العامة (18 قائمة)</h3>
+<h3>شاشة القوائم العامة (13 قائمة)</h3>
 <div class="card scroll"><table>
 <thead><tr><th>القائمة</th><th>الجدول</th><th>قيم مبدئية</th><th>حقل إضافي يتحكم في السلوك</th></tr></thead>
 <tbody>
@@ -649,11 +556,6 @@ erDiagram
 <tr><td>حالات القاعة</td><td><code>ROOM_STATUS</code></td><td>متاحة، متاحة بملاحظة، غير متاحة</td><td><code>allows_booking</code>، اللون</td></tr>
 <tr><td>أنواع الاستخدام</td><td><code>USAGE_TYPE</code></td><td>محاضرة، سكشن، امتحان، مناقشة، ورشة</td><td><code>needs_room</code></td></tr>
 <tr><td>حالات العطل</td><td><code>ISSUE_STATUS</code></td><td>مسجل، قيد المتابعة، تم الحل</td><td><code>is_closed</code></td></tr>
-<tr><td>المراحل الدراسية</td><td><code>DEGREE_LEVEL</code></td><td>بكالوريوس، دبلوم، ماجستير</td><td>—</td></tr>
-<tr><td>اللغات</td><td><code>LANGUAGE</code></td><td>عربي، إنجليزي</td><td>—</td></tr>
-<tr><td>المسارات</td><td><code>TRACK</code></td><td>عادي، تكميلي</td><td>—</td></tr>
-<tr><td>أنواع الفترات</td><td><code>PERIOD_TYPE</code></td><td>خريف، ربيع، صيفي، راوند</td><td>بداية كل فصل وعدد أسابيعه وأسابيع الامتحانات (من اللائحة)</td></tr>
-<tr><td>أسباب نقل الطالب</td><td><code>TRANSFER_REASON</code></td><td>مادة متخلف عنها، تغيير ميعاد</td><td>—</td></tr>
 <tr><td>طرق التدريس</td><td><code>DELIVERY_MODE</code></td><td>حضوري، أونلاين، هجين</td><td><code>needs_room</code>، <code>needs_internet</code></td></tr>
 <tr><td>أنواع الحجز</td><td><code>BOOKING_TYPE</code></td><td>جدول عادي، تعويضية، إضافية، امتحان، مناقشة</td><td><code>is_recurring</code></td></tr>
 <tr><td>حالات المحاضرة</td><td><code>SESSION_STATUS</code></td><td>مجدولة، منقولة، أونلاين، ملغاة</td><td><code>uses_room</code></td></tr>
@@ -676,14 +578,14 @@ erDiagram
 <tr><td>تجهيزات القاعات (أيها فيه إنترنت)</td><td><code>ROOM_FEATURE</code> + <code>FEATURE</code></td></tr>
 <tr><td>متابعة الأعطال وحصرها</td><td><code>ROOM_ISSUE</code> بحسب الحالة والقاعة والنوع والمدة حتى الحل</td></tr>
 <tr><td>الطلبات المعتمدة (شاشة د. غادة)</td><td><code>REQUEST</code> + <code>REQUEST_ACTION</code></td></tr>
-<tr><td>إحصائية أعداد المجموعات ومدى مناسبة قاعاتها</td><td><code>GROUP_HEADCOUNT</code> مقارنة بـ <code>ROOM_CAPACITY</code></td></tr>
+<tr><td>إحصائية أعداد المجموعات ومدى مناسبة قاعاتها</td><td><code>COHORT_HEADCOUNT</code> (من إدارة المواد) مقارنة بـ <code>ROOM_CAPACITY</code></td></tr>
 </tbody></table></div>
 
 <h2 id="open">قرارات تم الاتفاق عليها</h2>
 <div class="card scroll"><table>
 <thead><tr><th>السؤال</th><th>القرار</th><th>أثره على التصميم</th></tr></thead>
 <tbody>
-<tr><td>هل حجم المجموعة (20 – 25 والحد 28) واحد لكل البرامج؟</td><td>يختلف من برنامج لآخر، ويُعرَّف من شاشات التعريف</td><td>الحقول على <code>PROGRAM</code> في شاشة البرامج</td></tr>
+<tr><td>هل حجم المجموعة (20 – 25 والحد 28) واحد لكل البرامج؟</td><td>يختلف من برنامج لآخر، ويُعرَّف من شاشات التعريف</td><td>الحقول على <code>PROGRAM</code> في شاشة البرامج بإدارة المواد</td></tr>
 <tr><td>كيف تصلنا حجوزات الامتحانات من الفريق 4؟</td><td>طلب من الفريق 4، والمسؤول يوافق أو يختار القاعة المناسبة</td><td><code>REQUEST</code> بنوع «حجز امتحان» ومصدر «الامتحانات»، والحجز يُنشأ عند الموافقة (القسم 4)</td></tr>
 <tr><td>هل اعتماد أ. أحمد مطلوب لكل أنواع الطلبات؟</td><td>مطلوب على الكل، وأ. أحمد هو مسؤول القاعات</td><td>خطوة «اعتماد» بدور مسؤول القاعات في <code>APPROVAL_STEP</code> لكل نوع طلب</td></tr>
 <tr><td>هل المحاضرة أونلاين تحتفظ بالقاعة أم تُحرر؟</td><td>القرار لأ. أحمد (مسؤول القاعات) في كل حالة</td><td><code>REQUEST.keep_room</code> يختاره عند الاعتماد، و<code>SESSION.room_held</code> يمنع حجز القاعة لغيرها</td></tr>
