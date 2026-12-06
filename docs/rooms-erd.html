@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERD نظام إدارة القاعات والمعامل</title>
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#19314f;--muted:#5c7088;--line:#d8e3f0;--accent:#12588e;--soft:#eaf3fd;--gold:#bf944b;--goldsoft:#fbf1dc;--ok:#1b7743}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 Tahoma,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+header{border-top:8px solid var(--accent);background:var(--card);border-radius:12px;padding:20px 24px;border-inline:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+header::after{content:"";position:absolute;top:-8px;right:0;width:110px;height:8px;background:var(--gold);border-top-right-radius:12px}
+.org{font-size:12.5px;color:var(--muted)}
+h1{font-size:25px;margin:4px 0 8px}
+h2{font-size:20px;margin:34px 0 10px;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav a{font-size:13px;background:var(--soft);color:var(--accent);text-decoration:none;border-radius:20px;padding:4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.m{background:var(--goldsoft);color:#8a6420}
+.t{background:var(--soft);color:var(--accent)}
+.x{background:#eef0f3;color:#5b6573}
+.k{background:#e3f3ea;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--soft);font-size:13px;color:var(--accent)}
+td code,p code,li code{direction:ltr;unicode-bidi:isolate;font:12.5px Consolas,monospace;background:#f1f5fa;border-radius:4px;padding:1px 5px;color:#173655}
+.scroll{overflow-x:auto}
+.diagram{direction:ltr;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.diagram svg{max-width:none!important}
+.quote{border-inline-start:3px solid var(--gold);background:var(--goldsoft);padding:6px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+ul{margin:6px 0;padding-inline-start:22px}
+li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}h1{font-size:21px}}
+.zoom{display:flex;gap:6px;justify-content:flex-start;margin-top:-4px}
+.zoom button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="org">جامعة الإسكندرية · كلية إدارة الأعمال · E-MISEM</div>
+  <h1>ERD نظام إدارة القاعات والمعامل</h1>
+  <p class="muted">مبني على إجابات مسؤول القاعات (أ. عبد الشكور) في مقابلة 6 ديسمبر 2026. المبدأ: أي قائمة يمكن أن تختلف من كلية لأخرى أو تتغير مع الوقت تكون بيانات أساسية (Master Data) لها شاشة، ولا تُكتب ثابتة في البرنامج.</p>
+  <nav>
+    <a href="#learned">ما تعلمناه من المقابلة</a><a href="#places">١. الأماكن والأعطال</a><a href="#groups">٢. البرامج والمجموعات والمواعيد</a><a href="#booking">٣. الحجوزات والطلبات</a><a href="#exams">٤. الامتحانات</a><a href="#users">٥. المستخدمون والإعدادات</a><a href="#master">شاشات البيانات الأساسية</a><a href="#reports">التقارير</a><a href="#open">أسئلة مفتوحة</a>
+  </nav>
+</header>
+
+<div class="card">
+  <div class="legend">
+    <span><span class="chip m">Master</span> بيانات أساسية لها شاشة إدارة</span>
+    <span><span class="chip t">Transaction</span> بيانات تشغيل يومية</span>
+    <span><span class="chip k">Config</span> إعداد سلوك النظام</span>
+    <span><span class="chip x">External</span> تأتي من نظام آخر (إدارة المواد، شؤون أعضاء هيئة التدريس)</span>
+  </div>
+  <p class="muted" style="font-size:13px">في الرسومات: <code>PK</code> المفتاح الأساسي، <code>FK</code> مفتاح يشير لجدول آخر. أسماء الجداول بالإنجليزية كما ستكون في قاعدة البيانات، والشرح بالعربية. يمكن تكبير الرسم وتصغيره بالأزرار أسفل كل رسم.</p>
+</div>
+
+<h2 id="learned">ما تعلمناه من المقابلة وأثره على التصميم</h2>
+<div class="card scroll">
+<table>
+<thead><tr><th style="width:38%">ما قاله المسؤول</th><th>أثره على قاعدة البيانات</th></tr></thead>
+<tbody>
+<tr><td>الدراسة بـ«الراوند»: مادتان في كل راوند، والمجموعة تحضر مرتين في الأسبوع.</td><td>فترة الدراسة عامة <code>STUDY_PERIOD</code> بنوع من قائمة <code>PERIOD_TYPE</code> (ترم، راوند، صيفي)، والراوند فترة داخل فترة أكبر عن طريق <code>parent_id</code>. هكذا يعمل النظام للبكالوريوس بالترم وللدراسات العليا بالراوند.</td></tr>
+<tr><td>الطلاب يختارون ميعادهم: جمعة وسبت صباحًا أو مساءً، أو أحد وثلاثاء، أو اثنين وأربعاء مساءً.</td><td>قائمة <code>TIME_PATTERN</code> (نمط المواعيد) وكل نمط له أيام وفترات في <code>TIME_PATTERN_SLOT</code>. المجموعة تُربط بنمط واحد. إضافة نمط جديد من الشاشة بدون برمجة.</td></tr>
+<tr><td>المجموعة 20 – 25 طالبًا، والنقل الاستثنائي لمجموعة لا يزيد عددها عن 28. العدد يقل بعد الامتحانات ونعمل إحصائية.</td><td>حدود حجم المجموعة على <code>PROGRAM</code> (الطبيعي والأقصى للنقل)، وسجل أعداد <code>GROUP_HEADCOUNT</code> بالتاريخ بدل رقم واحد يُكتب فوقه، وسجل نقل الطلاب بين المجموعات <code>GROUP_TRANSFER</code>.</td></tr>
+<tr><td>مجموعة 24 أضعها في قاعة 26. إذا قل العدد أنقلها لقاعة أصغر. أعرف كل مقعد في كل قاعة.</td><td>سعة القاعة لكل نوع استخدام <code>ROOM_CAPACITY</code> (محاضرة، امتحان...) لأن السعة تختلف، والنظام يقارنها بآخر عدد في <code>GROUP_HEADCOUNT</code>.</td></tr>
+<tr><td>مسار عادي أو تكميلي. برامج باللغتين. 5 برامج (MBA، نظم معلومات، Finance، ضرائب، جمارك).</td><td>قوائم <code>TRACK</code> و<code>LANGUAGE</code> و<code>PROGRAM</code>، ولغات كل برنامج في <code>PROGRAM_LANGUAGE</code>، ولغة كل مجموعة على المجموعة.</td></tr>
+<tr><td>3 مبانٍ: العميد (6 قاعات)، نور (11)، تجارة إنجليزي (5). أسماء على الخريطة مثل «المدرج الصغير».</td><td><code>BUILDING</code> و<code>ROOM</code> باسم الخريطة، ونوع المكان <code>ROOM_TYPE</code> (قاعة، مدرج، معمل).</td></tr>
+<tr><td>عطل يمنع المحاضرة (جهاز) وعطل لا يمنعها (تكييف) = «عطل مع إمكانية التشغيل». القاعة تظهر متاحة أو غير متاحة.</td><td>درجة العطل <code>ISSUE_SEVERITY</code> فيها <code>blocks_usage</code>، وحالة القاعة <code>ROOM_STATUS</code> فيها <code>allows_booking</code>. ملاحظات العطل تظهر قبل قبول أي طلب على القاعة.</td></tr>
+<tr><td>محمود يتابع الأعطال مع الدعم الفني. أريد تسجيل المشكلة في وقتها ثم حصر كل المشكلات.</td><td>سجل أعطال <code>ROOM_ISSUE</code> بمن سجّل ومن يتابع ومتى حُلّت، وحالة العطل من قائمة <code>ISSUE_STATUS</code>.</td></tr>
+<tr><td>عندي بديل للقاعة، لكن ليس دائمًا.</td><td>جدول <code>ROOM_ALTERNATIVE</code> يحدد البدائل المفضلة لكل قاعة بالترتيب.</td></tr>
+<tr><td>التجهيزات الثابتة في كل قاعة: شاشة وجهاز. ليست كل المحاضرات تحتاج إنترنت.</td><td>قائمة تجهيزات <code>FEATURE</code> (فيها <code>is_standard</code> للثابت)، وتجهيزات كل قاعة <code>ROOM_FEATURE</code>، وطريقة التدريس <code>DELIVERY_MODE</code> تحدد هل تحتاج إنترنت.</td></tr>
+<tr><td>إذا امتلأت الأماكن: البكالوريوس ينتقل لمبنى آخر، أو تتحول المحاضرة أونلاين بعد التنسيق مع الدكتور.</td><td>حالة كل محاضرة <code>SESSION_STATUS</code> فيها «أونلاين»، وطلب «تحويل أونلاين» نوع من <code>REQUEST_TYPE</code>.</td></tr>
+<tr><td>الدكتور يرسل الطلب إلى أحمد، يقبله، ثم ترى د. غادة كل الطلبات المقبولة.</td><td>خطوات الاعتماد إعداد وليست برمجة: <code>APPROVAL_STEP</code> لكل نوع طلب (الخطوة، الدور، اعتماد أو اطلاع)، وكل إجراء يُسجل في <code>REQUEST_ACTION</code>.</td></tr>
+<tr><td>تعديل الموعد يتم بالتنسيق مع منسق المجموعة على واتساب.</td><td>بيانات المنسق ورابط جروب واتساب على <code>STUDENT_GROUP</code>، وقنوات الإبلاغ قائمة <code>NOTIFICATION_CHANNEL</code>.</td></tr>
+<tr><td>أريد أن أتعامل مع مبنى نور فقط وأرى جدوله.</td><td>صلاحية المستخدم لها نطاق: <code>USER_ROLE.building_id</code> (مبنى واحد أو الكل).</td></tr>
+<tr><td>إعادة توزيع جدول الامتحانات ونقل الطلاب للقاعة الأكبر المناسبة.</td><td><code>EXAM_SESSION</code> و<code>EXAM_ROOM_ALLOCATION</code> (عدد الطلاب في كل قاعة)، بسعة الامتحان من <code>ROOM_CAPACITY</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="places">١. الأماكن والتجهيزات والأعطال</h2>
+<div class="diagram" id="d1"><pre class="mermaid">
+erDiagram
+  FACULTY ||--o{ BUILDING : "has"
+  BUILDING ||--o{ ROOM : "contains"
+  ROOM_TYPE ||--o{ ROOM : "classifies"
+  ROOM_STATUS ||--o{ ROOM : "current status"
+  ROOM ||--o{ ROOM_CAPACITY : "seats per usage"
+  USAGE_TYPE ||--o{ ROOM_CAPACITY : "for"
+  ROOM ||--o{ ROOM_FEATURE : "equipped with"
+  FEATURE ||--o{ ROOM_FEATURE : "installed as"
+  FEATURE_CATEGORY ||--o{ FEATURE : "groups"
+  ROOM ||--o{ ROOM_ALTERNATIVE : "fallback list"
+  ROOM ||--o{ ROOM_ISSUE : "reported on"
+  ISSUE_TYPE ||--o{ ROOM_ISSUE : "kind"
+  ISSUE_SEVERITY ||--o{ ROOM_ISSUE : "impact"
+  ISSUE_STATUS ||--o{ ROOM_ISSUE : "progress"
+  FEATURE |o--o{ ISSUE_TYPE : "concerns"
+  ISSUE_SEVERITY ||--o{ ISSUE_TYPE : "default"
+
+  FACULTY {
+      int id PK
+    string name
+    string code
+    bool is_active
+  }
+  BUILDING {
+      int id PK
+    int faculty_id FK
+    string name "Dean, Nour, English Commerce"
+    string code
+    string location
+    bool is_active
+  }
+  ROOM_TYPE {
+      int id PK
+    string name "Hall, Amphitheatre, Lab"
+    bool is_lab
+  }
+  ROOM_STATUS {
+      int id PK
+    string name "Available, Available with note, Unavailable"
+    bool allows_booking
+    string color
+  }
+  ROOM {
+      int id PK
+    int building_id FK
+    int room_type_id FK
+    int status_id FK
+    string code
+    string map_name "e.g. Small Amphitheatre"
+    string floor
+    int total_seats
+    string notes
+    bool is_active
+  }
+  USAGE_TYPE {
+      int id PK
+    string name "Lecture, Section, Exam, Defense, Workshop"
+    bool needs_room
+  }
+  ROOM_CAPACITY {
+      int id PK
+    int room_id FK
+    int usage_type_id FK
+    int min_seats
+    int max_seats
+  }
+  FEATURE_CATEGORY {
+      int id PK
+    string name "Display, Network, Cooling, Devices"
+  }
+  FEATURE {
+      int id PK
+    int category_id FK
+    string name "Screen, PC, Internet, AC"
+    bool is_standard "fixed in every room"
+  }
+  ROOM_FEATURE {
+      int id PK
+    int room_id FK
+    int feature_id FK
+    int quantity
+    bool is_working
+  }
+  ROOM_ALTERNATIVE {
+      int room_id FK
+    int alternative_room_id FK
+    int priority
+  }
+  ISSUE_TYPE {
+      int id PK
+    int feature_id FK
+    int default_severity_id FK
+    string name "Screen fault, AC fault"
+  }
+  ISSUE_SEVERITY {
+      int id PK
+    string name "Blocks use / Usable with fault"
+    bool blocks_usage
+  }
+  ISSUE_STATUS {
+      int id PK
+    string name "Logged, In progress, Resolved"
+    bool is_closed
+  }
+  ROOM_ISSUE {
+      int id PK
+    int room_id FK
+    int issue_type_id FK
+    int severity_id FK
+    int status_id FK
+    int reported_by FK
+    int assigned_to FK
+    datetime reported_at
+    datetime resolved_at
+    string description
+    bool people_notified
+  }
+</pre></div>
+<div class="zoom" data-for="d1"></div>
+
+<h2 id="groups">٢. البرامج والمجموعات والمواعيد</h2>
+<div class="diagram" id="d2"><pre class="mermaid">
+erDiagram
+  FACULTY ||--o{ PROGRAM : "offers"
+  DEGREE_LEVEL ||--o{ PROGRAM : "level"
+  PROGRAM ||--o{ PROGRAM_LANGUAGE : "taught in"
+  LANGUAGE ||--o{ PROGRAM_LANGUAGE : "language"
+  PERIOD_TYPE ||--o{ STUDY_PERIOD : "kind"
+  STUDY_PERIOD |o--o{ STUDY_PERIOD : "round inside term"
+  SHIFT ||--o{ TIME_SLOT : "morning or evening"
+  TIME_PATTERN ||--|{ TIME_PATTERN_SLOT : "days and slots"
+  WEEKDAY ||--o{ TIME_PATTERN_SLOT : "day"
+  TIME_SLOT ||--o{ TIME_PATTERN_SLOT : "slot"
+  PROGRAM ||--o{ STUDENT_GROUP : "groups"
+  STUDY_PERIOD ||--o{ STUDENT_GROUP : "intake"
+  LANGUAGE ||--o{ STUDENT_GROUP : "language"
+  TRACK ||--o{ STUDENT_GROUP : "track"
+  TIME_PATTERN ||--o{ STUDENT_GROUP : "chosen schedule"
+  STUDENT_GROUP ||--o{ GROUP_HEADCOUNT : "counted"
+  STUDENT_GROUP ||--o{ GROUP_TRANSFER : "from or to"
+  TRANSFER_REASON ||--o{ GROUP_TRANSFER : "why"
+
+  PROGRAM {
+      int id PK
+    int faculty_id FK
+    int degree_level_id FK
+    string name "MBA, IS, Finance, Tax, Customs"
+    int group_size_min "20"
+    int group_size_max "25"
+    int transfer_size_max "28"
+    int courses_per_round "2"
+    bool is_active
+  }
+  DEGREE_LEVEL {
+      int id PK
+    string name "Bachelor, Diploma, Masters"
+  }
+  LANGUAGE {
+      int id PK
+    string name "Arabic, English"
+  }
+  PROGRAM_LANGUAGE {
+      int program_id FK
+    int language_id FK
+  }
+  TRACK {
+      int id PK
+    string name "Regular, Complementary"
+  }
+  PERIOD_TYPE {
+      int id PK
+    string name "Term, Round, Summer"
+  }
+  STUDY_PERIOD {
+      int id PK
+    int period_type_id FK
+    int parent_id FK
+    string name
+    date start_date
+    date end_date
+  }
+  SHIFT {
+      int id PK
+    string name "Morning, Evening"
+  }
+  TIME_SLOT {
+      int id PK
+    int shift_id FK
+    string name
+    time start_time
+    time end_time
+  }
+  WEEKDAY {
+      int id PK
+    string name
+    int sort_order
+    bool is_working
+  }
+  TIME_PATTERN {
+      int id PK
+    string name "Fri+Sat morning, Sun+Tue evening"
+    bool is_active
+  }
+  TIME_PATTERN_SLOT {
+      int time_pattern_id FK
+    int weekday_id FK
+    int time_slot_id FK
+  }
+  STUDENT_GROUP {
+      int id PK
+    int program_id FK
+    int intake_period_id FK
+    int language_id FK
+    int track_id FK
+    int time_pattern_id FK
+    string name
+    int max_size
+    string coordinator_name
+    string coordinator_phone
+    string whatsapp_link
+    bool is_active
+  }
+  GROUP_HEADCOUNT {
+      int id PK
+    int group_id FK
+    date counted_on
+    int students
+    string note "after exams"
+  }
+  TRANSFER_REASON {
+      int id PK
+    string name "Missed course, Schedule"
+  }
+  GROUP_TRANSFER {
+      int id PK
+    string student_ref
+    int from_group_id FK
+    int to_group_id FK
+    int course_id FK
+    int transfer_reason_id FK
+    date transfer_date
+  }
+</pre></div>
+<div class="zoom" data-for="d2"></div>
+
+<h2 id="booking">٣. الحجوزات والطلبات والاعتماد</h2>
+<div class="diagram" id="d3"><pre class="mermaid">
+erDiagram
+  COURSE ||--o{ COURSE_OFFERING : "offered as"
+  STUDENT_GROUP ||--o{ COURSE_OFFERING : "studies"
+  STUDY_PERIOD ||--o{ COURSE_OFFERING : "in round"
+  INSTRUCTOR ||--o{ COURSE_OFFERING : "teaches"
+  DELIVERY_MODE ||--o{ COURSE_OFFERING : "mode"
+  COURSE_OFFERING |o--o{ BOOKING : "scheduled by"
+  BOOKING_TYPE ||--o{ BOOKING : "kind"
+  ROOM ||--o{ BOOKING : "reserved"
+  USAGE_TYPE ||--o{ BOOKING : "used for"
+  BOOKING ||--|{ SESSION : "occurrences"
+  SESSION_STATUS ||--o{ SESSION : "state"
+  ROOM ||--o{ SESSION : "held in"
+  TIME_SLOT ||--o{ SESSION : "at"
+  REQUEST_TYPE ||--o{ REQUEST : "kind"
+  REQUEST_REASON ||--o{ REQUEST : "reason"
+  REQUEST_STATUS ||--o{ REQUEST : "state"
+  BOOKING |o--o{ REQUEST : "about"
+  SESSION |o--o{ REQUEST : "about one date"
+  REQUEST_TYPE ||--|{ APPROVAL_STEP : "workflow"
+  ROLE ||--o{ APPROVAL_STEP : "done by"
+  REQUEST ||--o{ REQUEST_ACTION : "history"
+  APPROVAL_STEP ||--o{ REQUEST_ACTION : "step"
+  NOTIFICATION_CHANNEL ||--o{ NOTIFICATION : "via"
+  REQUEST |o--o{ NOTIFICATION : "triggers"
+  SESSION |o--o{ NOTIFICATION : "triggers"
+
+  COURSE {
+      int id PK "from Course Management"
+    string code
+    string name
+  }
+  INSTRUCTOR {
+      int id PK "from Faculty Affairs"
+    string name
+    string phone
+  }
+  DELIVERY_MODE {
+      int id PK
+    string name "In person, Online, Hybrid"
+    bool needs_room
+    bool needs_internet
+  }
+  COURSE_OFFERING {
+      int id PK
+    int course_id FK
+    int group_id FK
+    int study_period_id FK
+    int instructor_id FK
+    int delivery_mode_id FK
+    int sessions_per_week
+  }
+  BOOKING_TYPE {
+      int id PK
+    string name "Regular, Make-up, Extra, Exam, Defense"
+    bool is_recurring
+  }
+  BOOKING {
+      int id PK
+    int booking_type_id FK
+    int offering_id FK
+    int room_id FK
+    int usage_type_id FK
+    int weekday_id FK
+    int time_slot_id FK
+    date start_date
+    date end_date
+    int created_by FK
+  }
+  SESSION_STATUS {
+      int id PK
+    string name "Scheduled, Moved, Online, Cancelled"
+    bool uses_room
+  }
+  SESSION {
+      int id PK
+    int booking_id FK
+    date session_date
+    int time_slot_id FK
+    int room_id FK
+    int session_status_id FK
+    string note
+  }
+  REQUEST_TYPE {
+      int id PK
+    string name "Reschedule, Change room, Extra booking, Cancel, Go online"
+  }
+  REQUEST_REASON {
+      int id PK
+    string name
+  }
+  REQUEST_STATUS {
+      int id PK
+    string name "New, Approved, Rejected, Done"
+    bool is_final
+  }
+  REQUEST {
+      int id PK
+    int request_type_id FK
+    int reason_id FK
+    int status_id FK
+    int requested_by FK
+    int booking_id FK
+    int session_id FK
+    date proposed_date
+    int proposed_slot_id FK
+    int proposed_room_id FK
+    string notes
+    datetime created_at
+  }
+  APPROVAL_STEP {
+      int id PK
+    int request_type_id FK
+    int step_no
+    int role_id FK
+    string action "Approve or View"
+  }
+  REQUEST_ACTION {
+      int id PK
+    int request_id FK
+    int approval_step_id FK
+    int user_id FK
+    string decision
+    string note
+    datetime acted_at
+  }
+  NOTIFICATION_CHANNEL {
+      int id PK
+    string name "System, WhatsApp, Email"
+  }
+  NOTIFICATION {
+      int id PK
+    int channel_id FK
+    int recipient_user_id FK
+    int group_id FK
+    int request_id FK
+    int session_id FK
+    string message
+    datetime sent_at
+  }
+</pre></div>
+<div class="zoom" data-for="d3"></div>
+
+<h2 id="exams">٤. توزيع الامتحانات على القاعات</h2>
+<div class="diagram" id="d4"><pre class="mermaid">
+erDiagram
+  COURSE_OFFERING ||--o{ EXAM_SESSION : "examined in"
+  TIME_SLOT ||--o{ EXAM_SESSION : "at"
+  EXAM_SESSION ||--|{ EXAM_ROOM_ALLOCATION : "split across rooms"
+  ROOM ||--o{ EXAM_ROOM_ALLOCATION : "hosts"
+  ROOM ||--o{ ROOM_CAPACITY : "exam seats"
+
+  EXAM_SESSION {
+      int id PK
+    int offering_id FK
+    date exam_date
+    int time_slot_id FK
+    int expected_students
+  }
+  EXAM_ROOM_ALLOCATION {
+      int id PK
+    int exam_session_id FK
+    int room_id FK
+    int students_assigned
+    string seat_range
+  }
+  ROOM_CAPACITY {
+      int room_id FK
+    int usage_type_id FK "Exam"
+    int max_seats
+  }
+  ROOM {
+      int id PK
+    string map_name
+  }
+</pre></div>
+<div class="zoom" data-for="d4"></div>
+<p class="muted">إذا كان جدول الامتحانات مسؤولية الفريق 4 (الامتحانات والنتائج)، فهذا الجزء يصبح عندهم ونستقبل منه الحجوزات فقط كنوع حجز «امتحان».</p>
+
+<h2 id="users">٥. المستخدمون والأدوار والإعدادات</h2>
+<div class="diagram" id="d5"><pre class="mermaid">
+erDiagram
+  APP_USER ||--o{ USER_ROLE : "has"
+  ROLE ||--o{ USER_ROLE : "granted as"
+  BUILDING |o--o{ USER_ROLE : "scope (optional)"
+  FACULTY |o--o{ USER_ROLE : "scope (optional)"
+  ROLE ||--o{ ROLE_PERMISSION : "allows"
+  PERMISSION ||--o{ ROLE_PERMISSION : "granted"
+
+  APP_USER {
+      int id PK
+    string name
+    string phone
+    string email
+    bool is_active
+  }
+  ROLE {
+      int id PK
+    string name "Rooms officer, Issue follow-up, Request approver, Viewer, Instructor"
+  }
+  USER_ROLE {
+      int user_id FK
+    int role_id FK
+    int faculty_id FK
+    int building_id FK "e.g. Nour only"
+  }
+  PERMISSION {
+      int id PK
+    string code "rooms.edit, requests.approve, issues.log"
+  }
+  ROLE_PERMISSION {
+      int role_id FK
+    int permission_id FK
+  }
+  SYSTEM_SETTING {
+      string key PK
+    string value
+    string description "capacity buffer %, default max group size"
+  }
+</pre></div>
+<div class="zoom" data-for="d5"></div>
+
+<h2 id="master">شاشات البيانات الأساسية</h2>
+<p>كل القوائم التالية تُعدّل من شاشات. لتقليل عدد الشاشات: القوائم البسيطة (اسم وترتيب وفعّال) تُدار من <b>شاشة واحدة عامة</b> باختيار القائمة، والقوائم التي لها تفاصيل أو جداول تابعة لها <b>شاشة خاصة</b>.</p>
+
+<h3>شاشات خاصة (11)</h3>
+<div class="card scroll"><table>
+<thead><tr><th>الشاشة</th><th>الجداول</th><th>ما فيها</th><th>أمثلة من المقابلة</th><th>من يديرها</th></tr></thead>
+<tbody>
+<tr><td>الكليات والمباني</td><td><code>FACULTY</code>، <code>BUILDING</code></td><td>الكلية، المباني التابعة لها، الموقع</td><td>مبنى العميد، مبنى نور، تجارة إنجليزي</td><td>مسؤول النظام</td></tr>
+<tr><td>القاعات والمعامل</td><td><code>ROOM</code>، <code>ROOM_CAPACITY</code>، <code>ROOM_FEATURE</code>، <code>ROOM_ALTERNATIVE</code></td><td>بطاقة القاعة بتبويبات: البيانات، السعة لكل نوع استخدام، التجهيزات، البدائل، سجل الأعطال</td><td>المدرج الصغير، 21 قاعة</td><td>مسؤول القاعات</td></tr>
+<tr><td>التجهيزات</td><td><code>FEATURE_CATEGORY</code>، <code>FEATURE</code></td><td>التصنيف، والثابت في كل قاعة</td><td>شاشة وجهاز (ثابت)، إنترنت، تكييف</td><td>مسؤول القاعات</td></tr>
+<tr><td>أنواع الأعطال</td><td><code>ISSUE_TYPE</code>، <code>ISSUE_SEVERITY</code></td><td>العطل، التجهيز المرتبط، الدرجة الافتراضية (يمنع / يسمح بالتشغيل)</td><td>عطل شاشة يمنع، عطل تكييف يسمح</td><td>مسؤول القاعات</td></tr>
+<tr><td>البرامج</td><td><code>PROGRAM</code>، <code>PROGRAM_LANGUAGE</code></td><td>المرحلة، اللغات، حجم المجموعة الطبيعي والأقصى، عدد المواد في الراوند</td><td>MBA، Finance، ضرائب، جمارك، نظم معلومات</td><td>إدارة البرامج</td></tr>
+<tr><td>فترات الدراسة</td><td><code>STUDY_PERIOD</code></td><td>الترم والراوندات داخله بتواريخها</td><td>بداية التقديم في سبتمبر، راوند 1، راوند 2</td><td>إدارة البرامج</td></tr>
+<tr><td>الفترات الزمنية</td><td><code>SHIFT</code>، <code>TIME_SLOT</code>، <code>WEEKDAY</code></td><td>الفترات بأوقاتها، صباحي ومسائي، أيام العمل</td><td>من 6 إلى 7 مساءً، الجمعة يوم دراسة</td><td>مسؤول القاعات</td></tr>
+<tr><td>أنماط المواعيد</td><td><code>TIME_PATTERN</code>، <code>TIME_PATTERN_SLOT</code></td><td>اسم النمط وأيامه وفتراته</td><td>جمعة وسبت صباحًا، أحد وثلاثاء مساءً، اثنين وأربعاء مساءً</td><td>مسؤول القاعات</td></tr>
+<tr><td>المجموعات</td><td><code>STUDENT_GROUP</code>، <code>GROUP_HEADCOUNT</code></td><td>البرنامج، الدفعة، اللغة، المسار، النمط، المنسق وجروب واتساب، سجل الأعداد</td><td>75 طالبًا في 3 مجموعات</td><td>مسؤول القاعات</td></tr>
+<tr><td>خطوات اعتماد الطلبات</td><td><code>APPROVAL_STEP</code></td><td>لكل نوع طلب: الخطوات بالترتيب، الدور، اعتماد أو اطلاع</td><td>الدكتور ← أحمد يعتمد ← د. غادة تطّلع</td><td>مسؤول النظام</td></tr>
+<tr><td>المستخدمون والصلاحيات</td><td><code>APP_USER</code>، <code>ROLE</code>، <code>USER_ROLE</code>، <code>PERMISSION</code></td><td>المستخدم، أدواره، نطاقه (مبنى أو كلية)</td><td>عبد الشكور، محمود (الأعطال)، أحمد، د. غادة</td><td>مسؤول النظام</td></tr>
+</tbody></table></div>
+
+<h3>شاشة القوائم العامة (17 قائمة)</h3>
+<div class="card scroll"><table>
+<thead><tr><th>القائمة</th><th>الجدول</th><th>قيم مبدئية</th><th>حقل إضافي يتحكم في السلوك</th></tr></thead>
+<tbody>
+<tr><td>أنواع الأماكن</td><td><code>ROOM_TYPE</code></td><td>قاعة، مدرج، معمل</td><td><code>is_lab</code></td></tr>
+<tr><td>حالات القاعة</td><td><code>ROOM_STATUS</code></td><td>متاحة، متاحة بملاحظة، غير متاحة</td><td><code>allows_booking</code>، اللون</td></tr>
+<tr><td>أنواع الاستخدام</td><td><code>USAGE_TYPE</code></td><td>محاضرة، سكشن، امتحان، مناقشة، ورشة</td><td><code>needs_room</code></td></tr>
+<tr><td>حالات العطل</td><td><code>ISSUE_STATUS</code></td><td>مسجل، قيد المتابعة، تم الحل</td><td><code>is_closed</code></td></tr>
+<tr><td>المراحل الدراسية</td><td><code>DEGREE_LEVEL</code></td><td>بكالوريوس، دبلوم، ماجستير</td><td>—</td></tr>
+<tr><td>اللغات</td><td><code>LANGUAGE</code></td><td>عربي، إنجليزي</td><td>—</td></tr>
+<tr><td>المسارات</td><td><code>TRACK</code></td><td>عادي، تكميلي</td><td>—</td></tr>
+<tr><td>أنواع الفترات</td><td><code>PERIOD_TYPE</code></td><td>ترم، راوند، صيفي</td><td>—</td></tr>
+<tr><td>أسباب نقل الطالب</td><td><code>TRANSFER_REASON</code></td><td>مادة متخلف عنها، تغيير ميعاد</td><td>—</td></tr>
+<tr><td>طرق التدريس</td><td><code>DELIVERY_MODE</code></td><td>حضوري، أونلاين، هجين</td><td><code>needs_room</code>، <code>needs_internet</code></td></tr>
+<tr><td>أنواع الحجز</td><td><code>BOOKING_TYPE</code></td><td>جدول عادي، تعويضية، إضافية، امتحان، مناقشة</td><td><code>is_recurring</code></td></tr>
+<tr><td>حالات المحاضرة</td><td><code>SESSION_STATUS</code></td><td>مجدولة، منقولة، أونلاين، ملغاة</td><td><code>uses_room</code></td></tr>
+<tr><td>أنواع الطلبات</td><td><code>REQUEST_TYPE</code></td><td>تعديل موعد، تغيير قاعة، حجز إضافي، إلغاء، تحويل أونلاين</td><td>—</td></tr>
+<tr><td>أسباب الطلبات</td><td><code>REQUEST_REASON</code></td><td>ظرف طارئ، عطل في القاعة، تعارض</td><td>—</td></tr>
+<tr><td>حالات الطلب</td><td><code>REQUEST_STATUS</code></td><td>جديد، معتمد، مرفوض، منفذ</td><td><code>is_final</code></td></tr>
+<tr><td>قنوات الإبلاغ</td><td><code>NOTIFICATION_CHANNEL</code></td><td>النظام، واتساب، بريد</td><td>—</td></tr>
+<tr><td>الإعدادات العامة</td><td><code>SYSTEM_SETTING</code></td><td>نسبة احتياطي السعة، الحد الأقصى الافتراضي للمجموعة</td><td>قيمة لكل مفتاح</td></tr>
+</tbody></table></div>
+<p class="muted">كل جدول أساسي فيه <code>is_active</code> و<code>sort_order</code>، فالقيمة القديمة تُوقف ولا تُحذف حتى لا تتأثر السجلات المرتبطة بها. والحقول مثل <code>blocks_usage</code> و<code>allows_booking</code> هي ما يجعل النظام يتصرف حسب القائمة بدل أن نكتب أسماء القيم في البرنامج.</p>
+
+<h2 id="reports">التقارير التي طلبها المسؤول ومن أين تأتي بياناتها</h2>
+<div class="card scroll"><table>
+<thead><tr><th>التقرير</th><th>الجداول</th></tr></thead>
+<tbody>
+<tr><td>جدول مبنى معين في تاريخ معين (مثلًا مبنى نور)</td><td><code>SESSION</code> + <code>ROOM</code> + <code>BUILDING</code></td></tr>
+<tr><td>الأماكن المتاحة في تاريخ وفترة محددين (مثلًا 6 – 7 مساءً)</td><td><code>ROOM</code> ناقص <code>SESSION</code> المشغولة، مع <code>ROOM_STATUS.allows_booking</code></td></tr>
+<tr><td>خريطة القاعات الـ 21 لفترة معينة (السبت صباحًا مثلًا)</td><td><code>ROOM</code> + <code>SESSION</code> + <code>TIME_SLOT</code></td></tr>
+<tr><td>تجهيزات القاعات (أيها فيه إنترنت)</td><td><code>ROOM_FEATURE</code> + <code>FEATURE</code></td></tr>
+<tr><td>متابعة الأعطال وحصرها</td><td><code>ROOM_ISSUE</code> بحسب الحالة والقاعة والنوع والمدة حتى الحل</td></tr>
+<tr><td>الطلبات المعتمدة (شاشة د. غادة)</td><td><code>REQUEST</code> + <code>REQUEST_ACTION</code></td></tr>
+<tr><td>إحصائية أعداد المجموعات ومدى مناسبة قاعاتها</td><td><code>GROUP_HEADCOUNT</code> مقارنة بـ <code>ROOM_CAPACITY</code></td></tr>
+</tbody></table></div>
+
+<h2 id="open">أسئلة ظهرت من التصميم</h2>
+<div class="card"><ul>
+<li>هل أرقام حجم المجموعة (20 – 25 والحد 28) واحدة لكل البرامج، أم تختلف من برنامج لآخر؟ التصميم يسمح بالاختلاف.</li>
+<li>هل يُسجَّل الطالب نفسه في النظام، أم يكفي عدد المجموعة؟ التصميم الحالي يحفظ العدد فقط، ونقل الطالب بمرجع لرقمه في نظام شؤون الطلاب.</li>
+<li>من يملك جدول الامتحانات: نظام القاعات أم نظام الامتحانات (الفريق 4)؟</li>
+<li>هل اعتماد «أحمد» مطلوب لكل أنواع الطلبات، أم لبعضها فقط؟ (يُضبط من شاشة خطوات الاعتماد.)</li>
+<li>هل المحاضرة أونلاين تحتفظ بالقاعة محجوزة احتياطيًا، أم تُحرر القاعة؟</li>
+</ul></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+try{
+  mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',er:{useMaxWidth:false,layoutDirection:'TB',minEntityWidth:90,entityPadding:12},
+    themeVariables:{fontFamily:'Tahoma, Arial, sans-serif',fontSize:'13px',primaryColor:'#eaf3fd',primaryBorderColor:'#12588e',primaryTextColor:'#19314f',lineColor:'#5c7088',tertiaryColor:'#fbf1dc'}});
+  mermaid.run({querySelector:'.mermaid'}).then(()=>{
+    document.querySelectorAll('.zoom').forEach(z=>{
+      const box=document.getElementById(z.dataset.for), svg=box.querySelector('svg'); if(!svg) return;
+      const w0=svg.getBoundingClientRect().width; let k=1;
+      const fit=Math.min(1,(box.clientWidth-24)/w0);
+      const set=v=>{k=v; svg.style.width=(w0*k)+'px'; svg.style.height='auto';};
+      set(fit);
+      z.innerHTML='<button data-z="in">تكبير +</button><button data-z="out">تصغير −</button><button data-z="fit">ملاءمة العرض</button><button data-z="one">الحجم الكامل</button>';
+      z.addEventListener('click',e=>{const a=e.target.dataset.z; if(a==='in')set(k*1.25); if(a==='out')set(k/1.25); if(a==='fit')set(fit); if(a==='one')set(1);});
+    });
+  });
+}catch(e){ document.querySelectorAll('.diagram').forEach(d=>d.insertAdjacentHTML('afterbegin','<p>تعذّر رسم المخطط.</p>')); }
+</script>
+</body>
+</html>
