@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERD نظام إدارة المواد الدراسية</title>
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#19314f;--muted:#5c7088;--line:#d8e3f0;--accent:#12588e;--soft:#eaf3fd;--gold:#bf944b;--goldsoft:#fbf1dc;--ok:#1b7743}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 Tahoma,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+header{border-top:8px solid var(--accent);background:var(--card);border-radius:12px;padding:20px 24px;border-inline:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+header::after{content:"";position:absolute;top:-8px;right:0;width:110px;height:8px;background:var(--gold);border-top-right-radius:12px}
+.org{font-size:12.5px;color:var(--muted)}
+h1{font-size:25px;margin:4px 0 8px}
+h2{font-size:20px;margin:34px 0 10px;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
+h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav a{font-size:13px;background:var(--soft);color:var(--accent);text-decoration:none;border-radius:20px;padding:4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.m{background:var(--goldsoft);color:#8a6420}
+.t{background:var(--soft);color:var(--accent)}
+.x{background:#eef0f3;color:#5b6573}
+.k{background:#e3f3ea;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--soft);font-size:13px;color:var(--accent)}
+td code,p code,li code{direction:ltr;unicode-bidi:isolate;font:12.5px Consolas,monospace;background:#f1f5fa;border-radius:4px;padding:1px 5px;color:#173655}
+.scroll{overflow-x:auto}
+.diagram{direction:ltr;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.diagram svg{max-width:none!important}
+.quote{border-inline-start:3px solid var(--gold);background:var(--goldsoft);padding:6px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+ul{margin:6px 0;padding-inline-start:22px}
+li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}h1{font-size:21px}}
+.zoom{display:flex;gap:6px;justify-content:flex-start;margin-top:-4px}
+.zoom button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="org">جامعة الإسكندرية · كلية إدارة الأعمال · E-MISEM</div>
+  <h1>ERD نظام إدارة المواد الدراسية</h1>
+  <p class="muted">التركيز هنا على <b>فتح المقررات في الترم</b> والجزء الذي يحتاجه من اللائحة فقط: البرامج، ومقررات كل برنامج، والفصول، والحد الأدنى لفتح مقرر، وتحويل الساعات المعتمدة لمواعيد. باقي اللائحة (القبول، التسجيل، التقديرات، الرسائل) تخص أنظمة الفرق الأخرى. والتصميم متوافق مع ما يعمله النموذج الأولي الآن.</p>
+  <nav><a href="#from-bylaw">ما نأخذه من اللائحة</a><a href="#d1-h">١. اللائحة (جزء فتح المقررات)</a><a href="#d2-h">٢. فتح المقررات في الترم</a><a href="#master">شاشات البيانات الأساسية</a><a href="#open">أسئلة مفتوحة</a></nav>
+</header>
+
+<div class="card">
+  <div class="legend">
+    <span><span class="chip m">من اللائحة</span> جداول تُملأ من اللائحة ولها شاشات</span>
+    <span><span class="chip t">تشغيل</span> بيانات كل ترم</span>
+    <span><span class="chip x">خارجي</span> من نظام آخر</span>
+  </div>
+  <p class="muted" style="font-size:13px">في الرسومات: <code>PK</code> المفتاح الأساسي، <code>FK</code> مفتاح يشير لجدول آخر. يمكن تكبير الرسم وتصغيره بالأزرار أسفله.</p>
+</div>
+
+<h2 id="from-bylaw">ما يأخذه فتح المقررات من اللائحة</h2>
+<div class="card scroll"><table>
+<thead><tr><th style="width:34%">ما في اللائحة</th><th>كيف يستخدمه النظام عند فتح المقررات</th><th>الجدول</th></tr></thead>
+<tbody>
+<tr><td>البرامج وأنواعها (دبلوم، ماجستير، ماجستير مهني، دكتوراه) والتخصصات (تمويل، تسويق...)</td><td>يحدد مجموعات الطلاب التي يُفتح لها المقرر</td><td><code>PROGRAM</code>، <code>DEGREE_TYPE</code>، <code>CONCENTRATION</code></td></tr>
+<tr><td>قائمة مقررات كل برنامج: أساسي، اختياري، تكميلي، ولكل تخصص (الملاحق 1 – 6)</td><td>يقترح النظام المقررات المطلوبة لكل مجموعة في الترم، ويُظهر ما لم يُفتح بعد. هذه هي شاشة «الخطط الدراسية» في النموذج الحالي</td><td><code>REQUIREMENT_GROUP</code>، <code>REQUIREMENT_GROUP_COURSE</code></td></tr>
+<tr><td>كتالوج المقررات بالكود والساعات المعتمدة</td><td>المقرر يُعرَّف مرة واحدة ويدخل في أكثر من برنامج</td><td><code>COURSE</code></td></tr>
+<tr><td>المتطلب السابق (مادة 6)</td><td>لا يُقترح المقرر لمجموعة لم تدرس متطلبه</td><td><code>COURSE_PREREQUISITE</code></td></tr>
+<tr><td>الحد الأدنى لعدد الطلاب لفتح مقرر يحدده مجلس الكلية، ومجلس إدارة البرنامج في الماجستير المهني (مادة 6، الباب 5)</td><td>تنبيه عند فتح مقرر عدد طلابه أقل من الحد</td><td><code>BYLAW_RULE</code></td></tr>
+<tr><td>الفصول: الخريف يبدأ السبت الثالث من سبتمبر، والربيع السبت الثاني من فبراير، 15 أسبوعًا لكل منهما، والصيف السبت الأول من يوليو 8 أسابيع (مادة 2)</td><td>يقترح تاريخ بداية الترم وعدد أسابيعه عند إنشائه</td><td><code>TERM_TYPE</code></td></tr>
+<tr><td>الساعة المعتمدة = ساعة نظري، أو ساعتان عملي أو معمل، أو 4 ساعات ميداني أسبوعيًا (مادة 4)</td><td>يحسب عدد المواعيد الأسبوعية ونوعها لكل مقرر، وهو ما يُرسل لنظام القاعات</td><td><code>CONTACT_HOUR_RULE</code></td></tr>
+<tr><td>طريقة الدراسة (انتظام أو تعليم عن بعد) ونظام الساعات (ساعة معتمدة أو ECTS)</td><td>برامج التعليم عن بعد لا تُرسل لنظام القاعات</td><td><code>DELIVERY_MODE</code>، <code>CREDIT_SYSTEM</code></td></tr>
+</tbody></table></div>
+
+<h2 id="d1-h">١. اللائحة: الجزء الخاص بفتح المقررات</h2>
+<p>اللائحة لها نسخ: عند صدور لائحة جديدة تُضاف كنسخة، والمجموعات القديمة تبقى على لائحتها. وكل قاعدة مربوطة برقم مادتها.</p>
+<div class="diagram" id="d1"><pre class="mermaid">
+erDiagram
+  BYLAW ||--o{ BYLAW_ARTICLE : "articles"
+  BYLAW |o--o{ BYLAW : "replaces"
+  BYLAW ||--o{ PROGRAM : "defines"
+  DEGREE_TYPE ||--o{ PROGRAM : "degree"
+  DEPARTMENT ||--o{ PROGRAM : "owner"
+  DELIVERY_MODE ||--o{ PROGRAM : "delivered"
+  CREDIT_SYSTEM ||--o{ PROGRAM : "credits in"
+  PROGRAM ||--o{ CONCENTRATION : "specializations"
+  PROGRAM ||--|{ REQUIREMENT_GROUP : "study plan"
+  REQUIREMENT_CATEGORY ||--o{ REQUIREMENT_GROUP : "kind"
+  CONCENTRATION |o--o{ REQUIREMENT_GROUP : "for"
+  REQUIREMENT_GROUP ||--o{ REQUIREMENT_GROUP_COURSE : "lists"
+  COURSE ||--o{ REQUIREMENT_GROUP_COURSE : "used in"
+  BYLAW ||--o{ COURSE : "catalog"
+  DEPARTMENT ||--o{ COURSE : "offers"
+  COURSE ||--o{ COURSE_PREREQUISITE : "needs"
+  BYLAW ||--o{ TERM_TYPE : "calendar"
+  BYLAW ||--o{ BYLAW_RULE : "rules"
+  RULE_TYPE ||--o{ BYLAW_RULE : "what"
+  PROGRAM |o--o{ BYLAW_RULE : "scope"
+  DEGREE_TYPE |o--o{ BYLAW_RULE : "scope"
+  DECISION_BODY |o--o{ BYLAW_RULE : "decided by"
+  BYLAW_ARTICLE |o--o{ BYLAW_RULE : "source"
+  BYLAW ||--o{ CONTACT_HOUR_RULE : "credit to contact"
+  USAGE_TYPE ||--o{ CONTACT_HOUR_RULE : "activity"
+
+  BYLAW {
+    int id PK
+    int faculty_id FK
+    string name
+    int issue_year "2010"
+    date effective_from
+    date effective_to
+    string status "Draft, Active, Archived"
+    int replaces_bylaw_id FK
+  }
+  BYLAW_ARTICLE {
+    int id PK
+    int bylaw_id FK
+    int chapter_no
+    int article_no
+    string title
+    text body
+  }
+  DEPARTMENT {
+    int id PK
+    int faculty_id FK
+    string code "01..07"
+    string name
+  }
+  DEGREE_TYPE {
+    int id PK
+    string name "Bachelor, Diploma, Master, Prof. Master, PhD"
+    string code_series "500, 600, 700"
+  }
+  DELIVERY_MODE {
+    int id PK
+    string name "On campus, Online, Distance"
+    bool needs_room
+  }
+  CREDIT_SYSTEM {
+    int id PK
+    string name "Credit hour, ECTS"
+  }
+  PROGRAM {
+    int id PK
+    int bylaw_id FK
+    int degree_type_id FK
+    int department_id FK
+    int delivery_mode_id FK
+    int credit_system_id FK
+    string code
+    string name
+    int total_credits
+    int levels_count
+    int concentration_from_level
+  }
+  CONCENTRATION {
+    int id PK
+    int program_id FK
+    string name "Finance, Marketing, Accounting"
+  }
+  REQUIREMENT_CATEGORY {
+    int id PK
+    string name "Core, Elective, Complementary"
+    bool is_mandatory
+    bool counts_toward_degree
+  }
+  REQUIREMENT_GROUP {
+    int id PK
+    int program_id FK
+    int category_id FK
+    int concentration_id FK
+    int level_no
+    int term_no "1, 2, summer"
+    int min_credits
+    int min_courses
+    int outside_dept_min
+  }
+  REQUIREMENT_GROUP_COURSE {
+    int group_id FK
+    int course_id FK
+    int sort_order
+  }
+  COURSE {
+    int id PK
+    int bylaw_id FK
+    int department_id FK
+    string code "0301505"
+    string name_ar
+    string name_en
+    int credits
+    int theory_hours
+    int practical_hours
+    bool is_active
+  }
+  COURSE_PREREQUISITE {
+    int course_id FK
+    int required_course_id FK
+  }
+  TERM_TYPE {
+    int id PK
+    int bylaw_id FK
+    string name "Fall, Spring, Summer"
+    int start_month "9, 2, 7"
+    int start_week_no "3, 2, 1"
+    int start_weekday "Saturday"
+    int weeks_incl_exams "15, 15, 8"
+    int exam_weeks
+  }
+  RULE_TYPE {
+    int id PK
+    string code "min_students_to_open"
+    string name
+    string value_kind
+  }
+  BYLAW_RULE {
+    int id PK
+    int bylaw_id FK
+    int rule_type_id FK
+    int degree_type_id FK
+    int program_id FK
+    decimal value_number
+    int decision_body_id FK
+    int article_id FK
+  }
+  DECISION_BODY {
+    int id PK
+    string name "Faculty council, Program board"
+  }
+  USAGE_TYPE {
+    int id PK
+    string name "Lecture, Section, Lab, Field"
+  }
+  CONTACT_HOUR_RULE {
+    int id PK
+    int bylaw_id FK
+    int usage_type_id FK
+    int hours_per_credit "1, 2, 2, 4"
+  }
+</pre></div>
+<div class="zoom" data-for="d1"></div>
+
+<h2 id="d2-h">٢. فتح المقررات في الترم والإرسال لنظام القاعات</h2>
+<p>هذا ما يعمله النموذج الأولي الآن في شاشة «المواد المطروحة» و«الطلبات المرسلة»، مربوطًا بجداول اللائحة: المقرر يُفتح في ترم لمجموعة أو أكثر من الطلاب، ويُقسم لمجموعات محاضرة وسكشن ومعمل، ولكل مجموعة محاضر، ثم يُرسل طلب توزيع لنظام القاعات.</p>
+<div class="diagram" id="d2"><pre class="mermaid">
+erDiagram
+  TERM_TYPE ||--o{ TERM : "instance of"
+  PROGRAM ||--o{ COHORT : "student groups"
+  CONCENTRATION |o--o{ COHORT : "major"
+  TERM ||--o{ COURSE_OFFERING : "opens"
+  COURSE ||--o{ COURSE_OFFERING : "offered as"
+  COURSE_OFFERING ||--|{ OFFERING_AUDIENCE : "for"
+  COHORT ||--o{ OFFERING_AUDIENCE : "studies"
+  REQUIREMENT_GROUP |o--o{ OFFERING_AUDIENCE : "why"
+  COURSE ||--o{ COURSE_SESSION_PATTERN : "weekly pattern"
+  USAGE_TYPE ||--o{ COURSE_SESSION_PATTERN : "kind"
+  COURSE ||--o{ COURSE_ROOM_NEED : "room needs"
+  USAGE_TYPE ||--o{ COURSE_ROOM_NEED : "for"
+  COURSE_OFFERING ||--|{ OFFERING_GROUP : "split into"
+  OFFERING_GROUP |o--o{ OFFERING_GROUP : "section under lecture"
+  USAGE_TYPE ||--o{ OFFERING_GROUP : "kind"
+  OFFERING_GROUP ||--o{ GROUP_STAFF : "taught by"
+  STAFF ||--o{ GROUP_STAFF : "teaches"
+  ACADEMIC_RANK ||--o{ STAFF : "rank"
+  COURSE_OFFERING ||--o{ ROOM_REQUEST : "sent to rooms"
+  ROOM_REQUEST ||--|{ ROOM_REQUEST_ITEM : "items"
+  OFFERING_GROUP ||--o{ ROOM_REQUEST_ITEM : "group"
+
+  TERM {
+    int id PK
+    int term_type_id FK
+    string academic_year "2026/2027"
+    string name
+    date start_date
+    int weeks
+  }
+  COHORT {
+    int id PK
+    int program_id FK
+    int bylaw_id FK
+    int level_no
+    int concentration_id FK
+    int students_count
+  }
+  COURSE_OFFERING {
+    int id PK
+    int term_id FK
+    int course_id FK
+    string status "Planned, Offered, Cancelled"
+    int students_count
+    bool below_min_ok "approved under minimum"
+    int approved_by FK
+  }
+  OFFERING_AUDIENCE {
+    int offering_id FK
+    int cohort_id FK
+    int requirement_group_id FK
+  }
+  COURSE_SESSION_PATTERN {
+    int id PK
+    int course_id FK
+    int usage_type_id FK
+    int hours_per_session
+    int sessions_per_week
+    int start_week
+    int sessions_count
+  }
+  COURSE_ROOM_NEED {
+    int id PK
+    int course_id FK
+    int usage_type_id FK
+    int feature_id FK "from Rooms system"
+    bool is_mandatory
+    string reason
+  }
+  OFFERING_GROUP {
+    int id PK
+    int offering_id FK
+    int usage_type_id FK
+    int parent_group_id FK
+    string code "L1, S3, M2"
+    int students_count
+    int delivery_mode_id FK
+  }
+  STAFF {
+    int id PK "from Faculty Affairs"
+    int academic_rank_id FK
+    int department_id FK
+    string name
+  }
+  ACADEMIC_RANK {
+    int id PK
+    string name "Professor ... Demonstrator"
+    string kind "Doctor, TA"
+    int max_weekly_load
+  }
+  GROUP_STAFF {
+    int group_id FK
+    int staff_id FK
+    string role "Lecturer, TA"
+  }
+  ROOM_REQUEST {
+    int id PK
+    int offering_id FK
+    int attempt_no
+    string status "Sent, Scheduled, Returned, Cancelled"
+    datetime sent_at
+    string return_reason
+  }
+  ROOM_REQUEST_ITEM {
+    int id PK
+    int request_id FK
+    int offering_group_id FK
+    int sessions_per_week
+    int hours_per_session
+    int start_week
+    int end_week
+  }
+</pre></div>
+<div class="zoom" data-for="d2"></div>
+<p class="muted"><code>COURSE_SESSION_PATTERN</code> يُقترح تلقائيًا من <code>COURSE.theory_hours</code> و<code>practical_hours</code> مع <code>CONTACT_HOUR_RULE</code>، ويمكن تعديله لكل مقرر. و<code>COURSE_ROOM_NEED</code> يستخدم قائمة التجهيزات نفسها التي في نظام القاعات حتى يفهمها النظامان.</p>
+
+<h2 id="master">شاشات البيانات الأساسية</h2>
+<h3>شاشات خاصة</h3>
+<div class="card scroll"><table>
+<thead><tr><th>الشاشة</th><th>الجداول</th><th>ما فيها</th><th>في النموذج الحالي</th></tr></thead>
+<tbody>
+<tr><td>اللوائح</td><td><code>BYLAW</code>، <code>BYLAW_ARTICLE</code></td><td>نسخ اللائحة وتاريخ سريانها ومواد اللائحة</td><td>جديدة</td></tr>
+<tr><td>البرامج</td><td><code>PROGRAM</code>، <code>CONCENTRATION</code></td><td>البرنامج ونوع الدرجة وطريقة الدراسة والفرق والتخصصات</td><td>موجودة في «البيانات الأساسية»</td></tr>
+<tr><td>الخطط الدراسية</td><td><code>REQUIREMENT_GROUP</code>، <code>REQUIREMENT_GROUP_COURSE</code></td><td>لكل برنامج وفرقة وتخصص: المقررات الأساسية والاختيارية</td><td>موجودة: «الخطط الدراسية»</td></tr>
+<tr><td>المقررات</td><td><code>COURSE</code>، <code>COURSE_PREREQUISITE</code>، <code>COURSE_SESSION_PATTERN</code>، <code>COURSE_ROOM_NEED</code></td><td>بطاقة المقرر: الساعات، المتطلب السابق، المواعيد الأسبوعية لكل نوع، تجهيزات المكان</td><td>موجودة: «المقررات»</td></tr>
+<tr><td>الفصول الدراسية</td><td><code>TERM_TYPE</code>، <code>TERM</code></td><td>أنواع الفصول من اللائحة، والترمات الفعلية بتواريخها</td><td>موجودة في الإعدادات</td></tr>
+<tr><td>قواعد فتح المقررات</td><td><code>BYLAW_RULE</code></td><td>الحد الأدنى لعدد الطلاب لكل نوع درجة أو برنامج، ومن يقرره، ومادته</td><td>جديدة</td></tr>
+<tr><td>ساعات الحضور</td><td><code>CONTACT_HOUR_RULE</code></td><td>كم ساعة حضور أسبوعية تعادل الساعة المعتمدة لكل نوع</td><td>جديدة</td></tr>
+<tr><td>الدرجات الوظيفية</td><td><code>ACADEMIC_RANK</code></td><td>الدرجة والحد الأقصى للعبء</td><td>موجودة في الإعدادات</td></tr>
+</tbody></table></div>
+<h3>شاشة القوائم العامة</h3>
+<div class="card scroll"><table>
+<thead><tr><th>القائمة</th><th>الجدول</th><th>قيم مبدئية</th></tr></thead>
+<tbody>
+<tr><td>الأقسام</td><td><code>DEPARTMENT</code></td><td>إدارة الأعمال (01)، المحاسبة (02)، الاقتصاد (03)، العلوم السياسية (04)، المالية العامة (05)، الإحصاء (06)، نظم المعلومات (07)</td></tr>
+<tr><td>أنواع الدرجات</td><td><code>DEGREE_TYPE</code></td><td>بكالوريوس، دبلوم، ماجستير، ماجستير مهني، دكتوراه</td></tr>
+<tr><td>فئات المقررات</td><td><code>REQUIREMENT_CATEGORY</code></td><td>أساسي، اختياري، تكميلي، عام على مستوى الكلية، أساسي على مستوى القسم</td></tr>
+<tr><td>طرق الدراسة</td><td><code>DELIVERY_MODE</code></td><td>حضوري، أونلاين، تعليم عن بعد</td></tr>
+<tr><td>أنظمة الساعات</td><td><code>CREDIT_SYSTEM</code></td><td>ساعة معتمدة، ECTS</td></tr>
+<tr><td>أنواع التدريس</td><td><code>USAGE_TYPE</code></td><td>محاضرة، سكشن، معمل، ميداني (القائمة نفسها في نظام القاعات)</td></tr>
+<tr><td>أنواع القواعد</td><td><code>RULE_TYPE</code></td><td>الحد الأدنى لفتح مقرر</td></tr>
+<tr><td>جهات القرار</td><td><code>DECISION_BODY</code></td><td>مجلس الكلية، مجلس القسم، مجلس إدارة البرنامج</td></tr>
+</tbody></table></div>
+
+<h2 id="open">أسئلة مفتوحة</h2>
+<div class="card"><ul>
+<li>ما الحد الأدنى لعدد الطلاب لفتح مقرر؟ وهل يختلف بين البكالوريوس والدراسات العليا والماجستير المهني؟ اللائحة لا تذكر رقمًا.</li>
+<li>من يوافق على فتح مقرر عدد طلابه أقل من الحد؟</li>
+<li>هل توجد لائحة للبكالوريوس بالشكل نفسه؟ اللائحة المرسلة للدراسات العليا فقط.</li>
+<li>هل مقررات اللائحة تحدد عدد ساعات النظري والعملي، أم الساعات المعتمدة فقط؟ القوائم الحالية فيها الساعات المعتمدة فقط.</li>
+</ul></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+try{
+  mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',er:{useMaxWidth:false,layoutDirection:'TB',minEntityWidth:90,entityPadding:12},
+    themeVariables:{fontFamily:'Tahoma, Arial, sans-serif',fontSize:'13px',primaryColor:'#eaf3fd',primaryBorderColor:'#12588e',primaryTextColor:'#19314f',lineColor:'#5c7088',tertiaryColor:'#fbf1dc'}});
+  mermaid.run({querySelector:'.mermaid'}).then(()=>{
+    document.querySelectorAll('.zoom').forEach(z=>{
+      const box=document.getElementById(z.dataset.for), svg=box.querySelector('svg'); if(!svg) return;
+      const w0=svg.getBoundingClientRect().width; let k=1;
+      const fit=Math.min(1,(box.clientWidth-24)/w0);
+      const set=v=>{k=v; svg.style.width=(w0*k)+'px'; svg.style.height='auto';};
+      set(fit);
+      z.innerHTML='<button data-z="in">تكبير +</button><button data-z="out">تصغير −</button><button data-z="fit">ملاءمة العرض</button><button data-z="one">الحجم الكامل</button>';
+      z.addEventListener('click',e=>{const a=e.target.dataset.z; if(a==='in')set(k*1.25); if(a==='out')set(k/1.25); if(a==='fit')set(fit); if(a==='one')set(1);});
+    });
+  });
+}catch(e){ document.querySelectorAll('.diagram').forEach(d=>d.insertAdjacentHTML('afterbegin','<p>تعذّر رسم المخطط.</p>')); }
+</script>
+</body>
+</html>
